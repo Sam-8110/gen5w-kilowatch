@@ -610,7 +610,7 @@ public class SmartSim {
         long work = t + 15 * H;   // 9:00 the next day
         SmartCharge.step(c, snap(work - 8 * H, 45, true));   // plugged in at 1:00, leaves 17:00
         settle();
-        check(econ()[8] == 0 && SmartCharge.status.contains("at Home only"), "Work: not held back: " + SmartCharge.status);
+        check(econ()[8] == 0 && SmartCharge.status.contains("집에서만"), "Work: not held back: " + SmartCharge.status);
         // choices from 0.1.0 tighter than what's offered now are lifted to the safe ones; a longer margin stays
         sp.edit().putInt("smartBuffer", 15).putInt("smartExtra", 10).putInt("smartFloor", 20).apply();
         check(SmartCharge.buffer(c) == 30 && SmartCharge.extra(c) == 20 && SmartCharge.floor(c) == 30, "old tight choices: 30 min, +20 %, 30 %");
