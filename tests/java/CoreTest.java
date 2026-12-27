@@ -2056,7 +2056,7 @@ public class CoreTest {
         currencyLog.append(Sessions.LOG, krwSession.csv());
         float[] month = currencySessions.month(currencyNow);
         check(Math.abs(month[0] - 5f) < 0.01f && Math.abs(month[1] - 600f) < 0.01f,
-            "currency: monthly energy keeps legacy sessions but KRW total excludes unknown currency");
+            "currency: monthly energy keeps legacy sessions but KRW total excludes unknown currency: " + month[0] + " kWh, " + month[1] + " cost");
         // DC: the cost stays energy x rate
         Mem d = new Mem();
         Sessions q = new Sessions(d);
