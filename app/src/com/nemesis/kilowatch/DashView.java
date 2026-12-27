@@ -2077,7 +2077,7 @@ final class DashView extends View {
     /** up, down, or a dash for about usual; 16 wide from x, its middle at y */
     private void mark(float x, float y, int pc) { mark(x, y, pc, false); }
 
-    /** beside an efficiency: the arrow goes the way that number went (more mi/kWh is less energy; kWh/100 km goes with it) */
+    /** beside an efficiency: the arrow goes the way that number went (more km/kWh is better) */
     private void markEff(Snapshot s, float x, float y, int pc) { mark(x, y, pc, s.miles); }
 
     private void mark(float x, float y, int pc, boolean turned) {
@@ -2118,7 +2118,7 @@ final class DashView extends View {
         return g;
     }
 
-    /** efficiency from 1 to 6 mi/kWh, right is better in either unit; the usual marked under it (NaN: none) */
+    /** efficiency in km/kWh; right is better; the usual marked under it (NaN: none) */
     private void effGauge(Snapshot s, float x, float end, float y, float kmPerKwh, float usual) {
         p.setStyle(Paint.Style.FILL); p.setColor(0xFF0F1D24); r.set(x, y, end, y + 22); c.drawRoundRect(r, 5, 5, p);
         if (!Float.isNaN(kmPerKwh)) {
@@ -3484,7 +3484,7 @@ final class DashView extends View {
     private void drive(Drives.Drive d) {
         Snapshot s = Monitor.latest;
         if (s == null) { waiting(); return; }
-        float hours = (d.end - d.start) / 3600000f, u = s.miles ? 1.609344f : 1;
+        float hours = (d.end - d.start) / 3600000f, u = 1;
         float[] same = Trips.usual(Trips.of(routes(), d), d), us = usualFor(d);
         int pc = against(us, d);
         card(128, 24, 640, 696);
