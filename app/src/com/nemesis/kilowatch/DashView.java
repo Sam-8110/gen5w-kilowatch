@@ -1927,7 +1927,7 @@ final class DashView extends View {
         // right: this drive, a number over a short list
         float total = wh == null ? Float.NaN : com.nemesis.kilowatch.core.Power.total(wh), km = Monitor.drives == null ? Float.NaN : Monitor.drives.km();
         boolean far = wh != null && !Float.isNaN(km);
-        text("이번 주행" + (far ? " \u00b7 " + Format.num(s.miles ? km / 1.609344f : km, 1) + " " + Format.unit(s) : ""), R, 112, 28, DIM, regular, Paint.Align.RIGHT);
+        text("이번 주행" + (far ? " \u00b7 " + Format.num(km, 1) + " " + Format.unit(s) : ""), R, 112, 28, DIM, regular, Paint.Align.RIGHT);
         float uw = wh == null ? 0 : text("kWh", R, 226, 42, DIM, regular, Paint.Align.RIGHT);
         text(wh == null ? "" : (total < -50 ? "\u2212" : "") + Format.num(Math.abs(total) / 1000f, 1), R - uw - 12, 226, 120, TEXT, light, Paint.Align.RIGHT);
         float y = 288, step = roomy ? 54 : 60;
@@ -1975,7 +1975,7 @@ final class DashView extends View {
     /** what climate has used on this drive, as range (core/Drives) */
     private String climateCost(Snapshot s) {
         if (!s.carOn || Monitor.drives == null) return "";
-        float km = Drives.climateKm(s.driveWh, Monitor.drives.km(), usualKm()), v = s.miles ? km / 1.609344f : km;
+        float km = Drives.climateKm(s.driveWh, Monitor.drives.km(), usualKm()), v = km;
         return v < 0.1f ? "" : "\u2248 " + Format.num(v, v < 9.95f ? 1 : 0) + " " + Format.unit(s) + " of range";
     }
 
@@ -3202,14 +3202,14 @@ final class DashView extends View {
             }
             float[][] e = eff ? Sessions.monthly(h, capKwh(), lastMonth - 5, 6, java.util.TimeZone.getDefault()) : null;
             chip("kWh", 160, 394, 304, 450, !eff && !care, new Runnable() { public void run() { chart = 0; } });
-            if (ls != null) chip(ls.miles ? "mi/kWh" : "kWh/100", 312, 394, 456, 450, eff, new Runnable() { public void run() { chart = 1; } });
+            if (ls != null) chip("km/kWh", 312, 394, 456, 450, eff, new Runnable() { public void run() { chart = 1; } });
             chip("Care", 464, 394, 608, 450, care, new Runnable() { public void run() { chart = 2; } });
             if (care) careChart(h, names, lastMonth);
             else {
             float[] v = new float[6];
             float max = 0;
             for (int i = 0; i < 6; i++) {
-                if (eff) v[i] = e[i][1] > 0 ? (ls.miles ? e[i][0] / 1.609344f / e[i][1] : e[i][1] / e[i][0] * 100) : 0;
+                if (eff) v[i] = e[i][1] > 0 ? (e[i][0] / e[i][1]) : 0;
                 else v[i] = m[i];
                 max = Math.max(max, v[i]);
             }
@@ -3220,7 +3220,7 @@ final class DashView extends View {
             // efficiency: each month in the colour of how it compares with all six
             float ek = 0, ew = 0;
             if (eff) for (float[] q : e) { ek += q[0]; ew += q[1]; }
-            float avg = ew <= 0 || ek <= 0 ? 0 : ls.miles ? ek / 1.609344f / ew : ew / ek * 100;
+            float avg = ew <= 0 || ek <= 0 ? 0 : ek / ew;
             boolean any = false;
             for (int i = 0; i < 6; i++) {
                 float x = 170 + i * 74, top = 566 - (eff ? 16 + 68 * (v[i] - lo) / Math.max(0.01f, max - lo) : 100 * v[i] / max);
@@ -3282,7 +3282,7 @@ final class DashView extends View {
     // ------------------------------------------------------------ the drive log (core/Drives)
 
     /** a month's efficiency against the average, as more or less energy used */
-    private static int monthTone(Snapshot s, float v, float avg) { return Math.round((s.miles ? avg / v : v / avg) * 100 - 100); }
+    private static int monthTone(Snapshot s, float v, float avg) { return Math.round((v / avg) * 100 - 100); }
 
     boolean showDrives;                                  // History lists drives, not charges
     boolean showTrips;                                   // ... or the regular trips among them (core/Trips)
@@ -3323,7 +3323,7 @@ final class DashView extends View {
             com.nemesis.kilowatch.core.Drives.Drive d = t.last();
             float[] u = Trips.usual(t, d);
             text(fitW(t.from + " \u2192 " + t.to, 420 + E / 3, 30), 700, y, 30, TEXT, regular, Paint.Align.LEFT);
-            text(t.runs.size() + " drives \u00b7 " + Format.num(s.miles ? t.km / 1.609344f : t.km, 1) + " " + Format.unit(s), 700, y + 32, 24, DIM, regular, Paint.Align.LEFT);
+            text(t.runs.size() + " drives \u00b7 " + Format.num(t.km, 1) + " " + Format.unit(s), 700, y + 32, 24, DIM, regular, Paint.Align.LEFT);
             text(Format.num(t.kwh(), 1) + " kWh", 1290 + E / 3, y, 30, TEXT, regular, Paint.Align.RIGHT);
             text(Format.efficiency(s, t.usual[0], t.usual[0] * t.kwh() / t.km), 1290 + E / 3, y + 32, 24, DIM, regular, Paint.Align.RIGHT);
             splitBar(new float[] { t.usual[1], t.usual[2], t.usual[3], t.usual[4], t.usual[5] }, 1340 + E / 2, 1540 + E / 2, y - 12, y + 4);
@@ -3342,7 +3342,7 @@ final class DashView extends View {
     private void trip(Trips.Route t) {
         Snapshot s = Monitor.latest;
         if (s == null) { waiting(); return; }
-        float u = s.miles ? 1.609344f : 1;
+        float u = 1;
         final Drives.Drive last = t.last();
         float[] us = Trips.usual(t, last);
         int pc = us == null ? UNKNOWN : Trips.more(us, last);
@@ -3456,7 +3456,7 @@ final class DashView extends View {
             text(Format.day(d.start), 700, y, 26, TEXT, regular, Paint.Align.LEFT);
             text(Format.clock(d.start), 790 + Math.min(24, E / 8), y, 24, DIM, regular, Paint.Align.LEFT);
             text(fitW(route(d), 250 + E / 4, 26), 910 + Math.min(60, E / 4), y, 26, DIM, regular, Paint.Align.LEFT);
-            text(Format.num(s.miles ? d.km() / 1.609344f : d.km(), 1) + " " + Format.unit(s), 1290 + E / 3, y, 26, TEXT, regular, Paint.Align.RIGHT);
+            text(Format.num(d.km(), 1) + " " + Format.unit(s), 1290 + E / 3, y, 26, TEXT, regular, Paint.Align.RIGHT);
             text(Format.num(d.kwh(), 1) + " kWh", 1420 + E / 2, y, 26, TEXT, regular, Paint.Align.RIGHT);
             splitBar(d.wh, 1440 + E / 2, 1560 + E / 2, y - 15, y - 1);
             int pc = against(usualFor(d), d);   // its efficiency in the colour of how it compares
@@ -3500,7 +3500,7 @@ final class DashView extends View {
         line("에너지", Format.num(d.kwh(), 1) + " kWh", y, TEXT); y += 43;
         if (!Float.isNaN(d.soc0) && !Float.isNaN(d.soc1)) { line("Battery", Format.pct(d.soc0) + "% \u2192 " + Format.pct(d.soc1) + "%", y, TEXT); y += 43; }
         if (!Float.isNaN(d.rate)) { line("요금", "약 " + Format.money(d.cost()), y, TEXT); y += 43; }
-        if (hours > 0.02f) { line("평균 속도", Math.round(d.km() / u / hours) + (s.miles ? " mph" : " km/h"), y, TEXT); y += 43; }
+        if (hours > 0.02f) { line("평균 속도", Math.round(d.km() / hours) + " km/h", y, TEXT); y += 43; }
         if (!Float.isNaN(d.outC)) line("Outside", Format.temp(s, d.outC), y, TEXT);
         button("뒤로", 160, 622, 320, 686, false, true, new Runnable() { public void run() { drive = null; } });
 
@@ -3629,10 +3629,10 @@ final class DashView extends View {
                     + (ChargePort.speedError == null ? "" : " Speed: " + ChargePort.speedError)
                 : d.km() < 1.6f ? "분석하기에는 주행 거리가 너무 짧습니다."
                 : "The car's speed was only seen for part of this drive, or didn't agree with the odometer, so nothing is worked out from it. By speed: "
-                    + Format.num((float) d.style.km / (s.miles ? 1.609344f : 1), 1) + " " + Format.unit(s) + " of " + Format.num(d.km() / (s.miles ? 1.609344f : 1), 1) + ".", 692, 150, end - 692, 28, DIM);
+                    + Format.num((float) d.style.km, 1) + " " + Format.unit(s) + " 중 " + Format.num(d.km(), 1) + ".", 692, 150, end - 692, 28, DIM);
             return;
         }
-        float u = s.miles ? 1.609344f : 1;
+        float u = 1;
         Trips.Route route = Trips.of(routes(), d);
         Style.Usual us = Style.usual(route, Monitor.drives.history(), d);
         Style y = d.style;
@@ -3646,7 +3646,7 @@ final class DashView extends View {
         }
         float top = us == null ? 176 : 466, w = (end - 692 - 3 * 14) / 4;
         Style o = us == null ? null : us.style;
-        tile(692, top, w, "주행 중 속도", String.valueOf(Math.round(y.speed() / u)), s.miles ? "mph" : "km/h", o == null ? "정차 제외" :  "평소 " + Math.round(o.speed() / u));
+        tile(692, top, w, "주행 중 속도", String.valueOf(Math.round(y.speed() / u)), "km/h", o == null ? "정차 제외" :  "평소 " + Math.round(o.speed() / u));
         tile(692 + (w + 14), top, w, "급가속", String.valueOf(y.go), "", o == null ? "" : often(o.go / o.km * y.km));
         tile(692 + 2 * (w + 14), top, w, "급제동", String.valueOf(y.brake), "", o == null ? "" : often(o.brake / o.km * y.km));
         tile(692 + 3 * (w + 14), top, w, "정차", String.valueOf(y.stops), Math.round(y.stopped / 60) + " min", o == null ? "" : often(o.stops / o.km * y.km));
@@ -3655,7 +3655,7 @@ final class DashView extends View {
         double fast = Math.max(0, y.km - y.town - y.road);
         double[] part = { y.town, y.road, fast };
         int[] shade = { 0xFF2AA3C7, 0xFF3FC9A0, 0xFFC6E84E };
-        String[] name = s.miles ? new String[] { "시속 48km 미만", "시속 48~89km", "시속 89km 초과" } : new String[] { "시속 50km 미만", "시속 50~90km", "시속 90km 초과" };
+        String[] name = { "시속 50km 미만", "시속 50~90km", "시속 90km 초과" };
         float kx = 692;
         if (o != null) {   // the usual under it, thinner
             double[] op = { o.town, o.road, Math.max(0, o.km - o.town - o.road) };
