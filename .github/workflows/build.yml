@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, korean-localization]
   pull_request:
   workflow_dispatch:
   release:
