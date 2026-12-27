@@ -1451,9 +1451,10 @@ public class CoreTest {
     /** a session log fed reading by reading, as Monitor does */
     static class Log {
         Mem m = new Mem(); Sessions x = new Sessions(m); int popups;
+        Log() { x.homeRate = 170f; x.publicRate = 480f; }
         void at(long t, Fake f) { x.update(Decoder.decode(f, t)); if (x.missed() != null) popups++; }
         void twice(long t, Fake f) { at(t, f); at(t + 5000, f); }
-        void restart() { x = new Sessions(m); x.recover(); }
+        void restart() { x = new Sessions(m); x.homeRate = 170f; x.publicRate = 480f; x.recover(); }
         java.util.List<Sessions.Session> h() { return x.history(); }
         boolean is(int n, float a, float b) { if (h().size() != n || h().get(n - 1).soc0 != a || h().get(n - 1).soc1 != b) System.out.print("  log:\n" + m.read(Sessions.LOG)); return h().size() == n && h().get(n - 1).soc0 == a && h().get(n - 1).soc1 == b; }
     }
@@ -1860,7 +1861,7 @@ public class CoreTest {
         t.where = "Secret place"; t.start = now + 4 * 3600000L; t.end = now + 8 * 3600000L; t.departure = now + 9 * 3600000L; t.target = 80;
         x.tonight = t; x.schedule = true;
         j = x.json(s, "0.2.0", now);
-        check(j.contains("\"off_peak\":true") && j.contains("Charges at 2:00 AM") && j.contains("To 80% by 6:00 AM") && j.contains("\"start\":" + t.start), "shared: tonight: " + j);
+        check(j.contains("\"off_peak\":true") && j.contains("Charges at 02:00") && j.contains("To 80% by 06:00") && j.contains("\"start\":" + t.start), "shared: tonight: " + j);
         check(!j.contains("Secret"), "never a place's name");
         x.schedule = false;
         j = x.json(s, "0.2.0", now);
@@ -2045,7 +2046,7 @@ public class CoreTest {
         q.publicRate = 480f;
         for (int i = 0; i <= 40; i++) q.update(Decoder.decode(realAc().set("FAST_CHARGING", 1).set("DISPLAY_SOC", 60 + i), t0 + i * 10000L));
         e = q.close();
-        check(e != null && "dc".equals(e.kind) && Float.isNaN(e.wallKwh) && Math.abs(e.cost - e.kwh * q.publicRate) < 0.001, "wall: nothing added on DC");
+        check(e != null && "dc".equals(e.kind) && Float.isNaN(e.wallKwh) && Math.abs(e.cost - e.kwh * q.publicRate) < 0.001, "wall: nothing added on DC: cost=" + e.cost + " kwh=" + e.kwh + " rate=" + e.rate + " public=" + q.publicRate);
         // a fast charge whose start wasn't seen: that part at the DC rate too
         Sessions z = new Sessions(new Mem());
         z.homeRate = 0.10f; z.publicRate = 0.50f;
