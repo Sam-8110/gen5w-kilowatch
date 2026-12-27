@@ -2494,7 +2494,7 @@ final class DashView extends View {
         openRow(616, 1864 + E, 246, "경부하 시간", offPeakLine(e, car), "", e.weekday != null, new Runnable() { public void run() { placeSheet = 1; } });
         openRow(616, 1864 + E, 366, "출발 시간", departuresLine(e, car), "", e.deps[0].set, new Runnable() { public void run() { placeSheet = 2; } });
         // this place's charging cost (sessions logged while the car is at its spot)
-        openRow(616, 1864 + E, 486, "요금", other ? "Your AC and DC rates (Settings)" : costSummary(e), "", !other && (e.tou.on || !Float.isNaN(e.rate)),
+        openRow(616, 1864 + E, 486, "요금", other ? "설정에서 완속·급속 충전 요금을 입력하세요" : costSummary(e), "", !other && (e.tou.on || !Float.isNaN(e.rate)),
             other ? null : new Runnable() { public void run() { costEdit = true; touIdx = 0; } });
 
         button("뒤로", 616, 622, 776, 686, false, true, new Runnable() { public void run() { editing = false; deleteArmed = -1; costEdit = false; placeSheet = 0; } });
@@ -2625,7 +2625,7 @@ final class DashView extends View {
     /** the cost button's text: "완속/급속 요금", "$0.14/kWh", "$0.14/kWh · free 9 AM–5 PM" */
     /** short time-of-use mark for a place's card */
     private static String touTag(ChargePlan pl) {
-        return !pl.tou.on ? "" : !pl.tou.more.isEmpty() ? " · " + (pl.tou.more.size() + 2) + " rates" : pl.tou.rate <= 0 ? " · free hrs" : " · " + rateText(pl.tou.rate) + " hrs";
+        return !pl.tou.on ? "" : !pl.tou.more.isEmpty() ? " · " + (pl.tou.more.size() + 2) + "개 요금" : pl.tou.rate <= 0 ? " · 무료 시간" : " · " + rateText(pl.tou.rate) + " 시간";
     }
 
     private static String costSummary(ChargePlan e) {
@@ -4155,7 +4155,7 @@ final class DashView extends View {
             opens(REMOTE[i], now[i], new Runnable() { public void run() { remotePage = k + 1; } });
         }
         endList();
-        guide("See the charge on a phone on the same Wi-Fi, as sensors in Home Assistant, or from anywhere through a server you run.", 108);
+        guide("같은 Wi-Fi에 연결된 휴대전화나 Home Assistant에서 충전 상태를 확인하거나, 직접 운영하는 서버를 통해 외부에서도 확인할 수 있습니다.", 108);
     }
 
     private void listPhone(final SharedPreferences sp, final Context ctx) {
@@ -4191,7 +4191,7 @@ final class DashView extends View {
             sp.edit().putBoolean("mqtt", !sp.getBoolean("mqtt", false)).apply();
             HomeAssistant.apply(ctx);
         } });
-        item("Send a test now", HomeAssistant.lastSent > 0 ? "마지막 전송 " + Format.clock(HomeAssistant.lastSent) + ", " + HomeAssistant.lastCount + "개 항목" : "아직 전송되지 않았습니다.", DIM, false, on,
+        item("지금 테스트 전송", HomeAssistant.lastSent > 0 ? "마지막 전송 " + Format.clock(HomeAssistant.lastSent) + ", " + HomeAssistant.lastCount + "개 항목" : "아직 전송되지 않았습니다.", DIM, false, on,
             new Runnable() { public void run() { HomeAssistant.testNow = true; } });
         heading("연결 설정(MQTT)");
         for (final String[] x : MQTT) opens(x[0], mqttShown(x), new Runnable() { public void run() { askMqtt(x); } });
@@ -4389,7 +4389,7 @@ final class DashView extends View {
             ? "현재: 시작 " + com.nemesis.kilowatch.core.Habits.clock(SmartCharge.active.startMin) + ", 완료 예정 " + Format.clock(SmartCharge.active.ready)
                 + " (you usually leave at " + Format.clock(SmartCharge.active.departure) + ")"
             : SmartCharge.status;
-        if ((st == null || st.isEmpty()) && any && !learnedHome) st = "Still learning: the car charges as usual until then.";
+        if ((st == null || st.isEmpty()) && any && !learnedHome) st = "학습 중입니다. 학습이 완료될 때까지 차량은 평소 설정대로 충전합니다.";
         return st;
     }
 
