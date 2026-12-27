@@ -293,6 +293,6 @@ public final class ChargePlan {
     public static String clock(int minutes) {
         if (minutes < 0) return "—";
         int h = minutes / 60 % 24, m = minutes % 60;
-        return (h % 12 == 0 ? 12 : h % 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM");
+        return String.format(java.util.Locale.KOREA, "%02d:%02d", h, m);
     }
 }
