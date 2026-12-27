@@ -107,7 +107,7 @@ public final class Sessions {
     public static final String OPEN = "open.csv";
 
     private final Store store;
-    public float homeRate = 0.17f, publicRate = 0.48f;   // $/kWh, from the settings
+    public float homeRate = Float.NaN, publicRate = Float.NaN;   // KRW/kWh, set by the owner
     /**
      * A pause while still plugged in shorter than this stays in the same session: solar
      * charging that stops and starts with the clouds, a charger that pauses, a top-up after the
