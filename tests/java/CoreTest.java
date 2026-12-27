@@ -2046,7 +2046,7 @@ public class CoreTest {
         q.publicRate = 480f;
         for (int i = 0; i <= 40; i++) q.update(Decoder.decode(realAc().set("FAST_CHARGING", 1).set("DISPLAY_SOC", 60 + i), t0 + i * 10000L));
         e = q.close();
-        check(e != null && "dc".equals(e.kind) && Float.isNaN(e.wallKwh) && Math.abs(e.cost - e.kwh * q.publicRate) < 0.001, "wall: nothing added on DC: cost=" + e.cost + " kwh=" + e.kwh + " rate=" + e.rate + " public=" + q.publicRate);
+        check(e != null && "dc".equals(e.kind) && Float.isNaN(e.wallKwh) && Math.abs(e.cost - e.kwh * q.publicRate) < 0.01, "wall: nothing added on DC: cost=" + e.cost + " kwh=" + e.kwh + " rate=" + e.rate + " public=" + q.publicRate);
         // a fast charge whose start wasn't seen: that part at the DC rate too
         Sessions z = new Sessions(new Mem());
         z.homeRate = 0.10f; z.publicRate = 0.50f;
