@@ -1492,8 +1492,12 @@ public class CoreTest {
 
         l = new Log();   // wakes while still charging: one session, from before the gap
         l.twice(t0, parked(100)); l.twice(t0 + 60 * min, charging(110)); l.twice(t0 + 65 * min, charging(112)); l.twice(t0 + 66 * min, parked(112));
-        check(l.is(1, 50f, 56f) && l.h().get(0).kind.equals("ac") && Math.abs(l.h().get(0).cost - l.h().get(0).wallKwh * 170f) < 0.05,
-            "gaps: waking mid-charge is one session, priced whole");
+        Sessions.Session gapCharge = l.h().isEmpty() ? null : l.h().get(0);
+        boolean gapPriced = gapCharge != null && Math.abs(gapCharge.cost - gapCharge.wallKwh * 170f) < 0.05;
+        check(l.is(1, 50f, 56f) && gapCharge != null && gapCharge.kind.equals("ac") && gapPriced,
+            "gaps: waking mid-charge is one session, priced whole: cost=" + (gapCharge == null ? "none" : gapCharge.cost)
+            + " wall=" + (gapCharge == null ? "none" : gapCharge.wallKwh) + " kwh=" + (gapCharge == null ? "none" : gapCharge.kwh)
+            + " rate=" + (gapCharge == null ? "none" : gapCharge.rate) + " batt=" + (gapCharge == null ? "none" : gapCharge.battCost));
 
         l = new Log();   // seen starting, then asleep until it's over and unplugged
         l.twice(t0, charging(100)); l.twice(t0 + 5 * min, charging(101)); l.twice(t0 + 9 * 60 * min, parked(160)); l.twice(t0 + 541 * min, parked(160));
