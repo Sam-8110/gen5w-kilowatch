@@ -73,7 +73,7 @@ public final class Monitor extends Service {
         SharedPreferences p = c.getSharedPreferences("settings", MODE_PRIVATE);
         com.nemesis.kilowatch.core.PackSize.own = p.getFloat("packOwn", Float.NaN);
         if (com.nemesis.kilowatch.core.PackSize.health == 0) com.nemesis.kilowatch.core.PackSize.health = savedHealth = p.getInt("packHealth", 0);
-        sessions.homeRate = p.getFloat("homeRate", 0.17f);
+        sessions.homeRate = p.getFloat("homeRate", Float.NaN);
         sessions.publicRate = p.getFloat("publicRate", 0.48f);
         sessions.place = p.getString("lastPlan", "");
         return sessions;
