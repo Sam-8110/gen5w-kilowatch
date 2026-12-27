@@ -2653,7 +2653,7 @@ final class DashView extends View {
         String base = Float.isNaN(e.rate) ? "완속/급속 요금" : e.rate <= 0 ? "무료" : rateText(e.rate);
         button(base, 1140, 166, 1460, 228, false, true, new Runnable() { public void run() {
             // never an empty box: the head unit's number keys only had a decimal point with one already there (#54)
-            final String was = Float.isNaN(e.rate) ? num(prefs().getFloat("homeRate", 0.17f)) : num(e.rate);
+            final String was = Float.isNaN(e.rate) ? num(prefs().getFloat("homeRate", Float.NaN)) : num(e.rate);
             ask("Rate, $ per kWh (0.14, or 14 for 14 cents; 0 = free; empty = your AC/DC rates)", was,
                 InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, new Answer() { public void got(String v) {
                     v = v.trim();
