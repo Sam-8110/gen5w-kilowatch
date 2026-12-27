@@ -94,7 +94,7 @@ public class BackupSim {
         String did = Backups.put(c, f, false);
         check(did.equals("Added 95 charges and 95 drives.") && Monitor.drives.history().size() == 95 && mine.equals(new Monitor.FileStore(c.getFilesDir()).read(Drives.LOG)), "history only: " + did);
         check(!set().contains("homeRate") && Plans.own(c) == 2 && set().getBoolean("odoKm", false), "settings left alone, the odometer not corrected twice");
-        Monitor.place = "Home";
+        Monitor.place = Plans.place(c, 0).name;
         did = Backups.put(c, f, true);
         check(did.equals("Nothing was missing from your history. Places and settings are back."), did);
         check(set().getFloat("homeRate", 0) == 0.13f && set().getInt("smartFloor", 0) == 40 && Plans.own(c) == 3 && Plans.place(c, 2).name.equals("Mom's") && Plans.place(c, 0).lat == 41.25 && Monitor.sessions.homeRate == 0.13f, "places, spots and prices");
