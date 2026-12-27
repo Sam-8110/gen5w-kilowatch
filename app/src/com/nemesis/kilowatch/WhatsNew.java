@@ -11,13 +11,13 @@ import android.content.SharedPreferences;
 final class WhatsNew {
     private WhatsNew() { }
 
-    static final String ID = "0.2.1";
+    static final String ID = "0.2.1-ko1";
     static final String[] LINES = {
-        "Efficiency now counts all the energy that left the battery.",
-        "So it reads about 10% lower, and drives cost a little more.",
-        "Older drives are corrected too, by estimate.",
-        "Fixed: climate could claim hundreds of miles of lost range.",
-        "Fixed: cars without an outside temperature showed -40\u00b0.",
+        "주행 전비 계산에 배터리에서 사용된 전체 에너지를 반영합니다.",
+        "전비 수치가 이전보다 약 10% 낮아지고, 주행 비용은 조금 높아질 수 있습니다.",
+        "이전 주행 기록도 추정값으로 보정됩니다.",
+        "공조 장치로 인한 주행 가능 거리 감소량이 비정상적으로 크게 표시되던 문제를 수정했습니다.",
+        "외부 온도 정보가 없는 차량에서 -40°로 표시되던 문제를 수정했습니다.",
     };
 
     /** true once after an update that brought new LINES */

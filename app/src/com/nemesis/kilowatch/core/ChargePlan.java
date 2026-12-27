@@ -22,7 +22,7 @@ public final class ChargePlan {
     static final int[] PRECOND = { 20, 24 }, TEMP = { 21, 25 }, TEMP_UNIT = { 22, 26 }, DEFROST = { 23, 27 };
 
     public static final String[] CURRENT = { "100%", "90%", "60%" };   // as the car's EV settings say it (Ioniq 5 US 260903); 60 %: 6.6 -> 3.9 kW there
-    public static final String[] DAYS = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+    public static final String[] DAYS = { "월", "화", "수", "목", "금", "토", "일" };
 
     /**
      * Departure climate temperature, as the car's EV app codes it (its data/e tables): 2-36 is
@@ -37,8 +37,7 @@ public final class ChargePlan {
 
     /** "72°F" or "22°C" / "22.5°C"; "car's" when not a coded temperature */
     public static String temp(int raw, boolean f) {
-        if (!tempOk(raw)) return "car's";
-        if (f) return (raw + 56) + "°F";
+        if (!tempOk(raw)) return "차량 설정";
         int half = 30 + raw - 2;   // 15.0 °C at 2, in halves
         return (half / 2) + (half % 2 == 1 ? ".5" : "") + "°C";
     }
@@ -66,11 +65,11 @@ public final class ChargePlan {
             StringBuilder b = new StringBuilder();
             int n = 0;
             for (boolean x : days) if (x) n++;
-            if (n == 7) return "Every day";
-            if (n == 5 && days[0] && days[1] && days[2] && days[3] && days[4]) return "Weekdays";
-            if (n == 2 && days[5] && days[6]) return "Weekends";
+            if (n == 7) return "매일";
+            if (n == 5 && days[0] && days[1] && days[2] && days[3] && days[4]) return "평일";
+            if (n == 2 && days[5] && days[6]) return "주말";
             for (int i = 0; i < 7; i++) if (days[i]) b.append(b.length() > 0 ? " " : "").append(DAYS[i]);
-            return n == 0 ? "No days" : b.toString();
+            return n == 0 ? "선택된 요일 없음" : b.toString();
         }
     }
 
@@ -109,7 +108,7 @@ public final class ChargePlan {
     int[] econRaw, departRaw;                  // as read, carried into what is sent
     public double lat = Double.NaN, lon = Double.NaN;   // a place's spot (geofence), on the car only
     public int radius = 150;                   // metres
-    public float rate = Float.NaN;             // a place's charging cost, $/kWh; NaN: the owner's AC/DC rates
+    public float rate = Float.NaN;             // a place's charging cost, KRW/kWh; NaN: the owner's AC/DC rates
     public TimeOfUse tou = new TimeOfUse();    // a place's hours with another rate (e.g. free from solar), off by default
 
     /** what the car has now; fields it doesn't report stay unset */
@@ -271,7 +270,7 @@ public final class ChargePlan {
             }
             if (p.length > 9 && !p[9].isEmpty()) {
                 float r = Float.parseFloat(p[9]);
-                if (r >= 0 && r < 100) c.rate = r;
+                if (r >= 0 && r <= 10000) c.rate = r;
             }
             if (p.length > 10) c.tou = TimeOfUse.decode(p[10]);
             if (p.length > 11 && !p[11].isEmpty()) { int m = Integer.parseInt(p[11]); c.offPeakMode = modeOn(m) ? m : -1; }
@@ -294,6 +293,6 @@ public final class ChargePlan {
     public static String clock(int minutes) {
         if (minutes < 0) return "—";
         int h = minutes / 60 % 24, m = minutes % 60;
-        return (h % 12 == 0 ? 12 : h % 12) + ":" + (m < 10 ? "0" : "") + m + (h < 12 ? " AM" : " PM");
+        return String.format(java.util.Locale.KOREA, "%02d:%02d", h, m);
     }
 }

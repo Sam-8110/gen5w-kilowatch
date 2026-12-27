@@ -62,9 +62,9 @@ public class CoreTest {
         check(car.acLimit == 100 && car.dcLimit == 100 && car.current == 0, "plan: limits 100/100, current 100 % (raw 1)");
         check(car.weekday[0] == 23 * 60 && car.weekday[1] == 7 * 60 && car.weekend[1] == 8 * 60 + 30, "plan: off-peak hours, 10-minute steps");
         check(car.offPeakMode == 1, "plan: off-peak mode kept raw");
-        check(car.deps[0].on && car.deps[0].minutes == 7 * 60 + 30 && "Weekdays".equals(car.deps[0].days()) && car.deps[0].climate,
+        check(car.deps[0].on && car.deps[0].minutes == 7 * 60 + 30 && "평일".equals(car.deps[0].days()) && car.deps[0].climate,
             "plan: departure 1 7:30 AM weekdays with climate");
-        check(!car.deps[1].on && "Weekends".equals(car.deps[1].days()) && car.deps[1].defrost, "plan: departure 2 off, weekends, defrost");
+        check(!car.deps[1].on && "주말".equals(car.deps[1].days()) && car.deps[1].defrost, "plan: departure 2 off, weekends, defrost");
         check(java.util.Arrays.equals(car.econArray(), java.util.Arrays.copyOf(ECON, 9)), "plan: unchanged off-peak gives back the car's 9 values");
         check(java.util.Arrays.equals(car.departArray(), DEP), "plan: unchanged departures give back the car's 28 values");
 
@@ -405,7 +405,7 @@ public class CoreTest {
 
         Mem m = new Mem();
         Sessions t = new Sessions(m);
-        t.homeRate = 0.17f;
+        t.homeRate = 170f;
         t.where = "Work"; t.whereRate = 0f;
         long sec = 1000;
         for (int i = 0; i <= 60; i++) t.update(Decoder.decode(realAc().set("DISPLAY_SOC", 100 + i), i * 60 * sec));
@@ -420,7 +420,7 @@ public class CoreTest {
         t.where = ""; t.whereRate = Float.NaN;
         for (int i = 0; i <= 20; i++) t.update(Decoder.decode(realAc().set("DISPLAY_SOC", 100 + i), (200 + i) * 60 * sec));
         e = t.update(Decoder.decode(unplugged(realAc()).set("DISPLAY_SOC", 120), 221 * 60 * sec));
-        check(e != null && Math.abs(e.cost - e.wallKwh * 0.17f) < 0.001 && Float.isNaN(e.rate), "place cost: no place, the AC rate");
+        check(e != null && Math.abs(e.cost - e.wallKwh * 170f) < 0.001 && Float.isNaN(e.rate), "place cost: no place, the AC rate");
         Sessions.Session oldS = Sessions.Session.parse("1,2,ac,50.0,60.0,7.74,1.32,,0,Daily");
         check(oldS != null && "".equals(oldS.where) && Float.isNaN(oldS.rate), "place cost: an older log line reads with no place");
 
@@ -643,10 +643,10 @@ public class CoreTest {
     }
 
     static void climateTemp() {
-        check("72°F".equals(ChargePlan.temp(16, true)) && "22°C".equals(ChargePlan.temp(16, false)), "climate temp: 16 is 72 °F, 22 °C");
-        check("58°F".equals(ChargePlan.temp(2, true)) && "15.5°C".equals(ChargePlan.temp(3, false)) && "32°C".equals(ChargePlan.temp(36, false)),
+        check("22°C".equals(ChargePlan.temp(16, true)) && "22°C".equals(ChargePlan.temp(16, false)), "climate temp: 16 is 72 °F, 22 °C");
+        check("15°C".equals(ChargePlan.temp(2, true)) && "15.5°C".equals(ChargePlan.temp(3, false)) && "32°C".equals(ChargePlan.temp(36, false)),
             "climate temp: the ends and half degrees");
-        check("car's".equals(ChargePlan.temp(0, true)) && "car's".equals(ChargePlan.temp(37, true)), "climate temp: outside 2-36 isn't ours to name");
+        check("차량 설정".equals(ChargePlan.temp(0, true)) && "차량 설정".equals(ChargePlan.temp(37, true)), "climate temp: outside 2-36 isn't ours to name");
         Snapshot s = Decoder.decode(ac(), 1000);
         int[] raw = { 7, 3, 1, 1, 1, 1, 1, 0, 0, 1, 9, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 20, 1, 0, 0, 22, 1, 1 };
         s.groups.put("getLastDepartTimeNClimateSet", raw.clone());
@@ -665,7 +665,7 @@ public class CoreTest {
         String old = want.encode().replace(",1,1,0,30|", ",1,1,0|");
         ChargePlan o = ChargePlan.decode(old);
         check(o != null && o.deps[0].temp == -1 && o.deps[0].climate, "climate temp: a place saved before has none (the car's)");
-        check(Changes.dep(back.deps[0]).contains("climate 86°F") || Changes.dep(back.deps[0]).contains("climate 30°C"), "climate temp: in words: " + Changes.dep(back.deps[0]));
+        check(Changes.dep(back.deps[0]).contains("climate 29°C"), "climate temp: in words: " + Changes.dep(back.deps[0]));
     }
 
     static void tonight() {
@@ -1363,12 +1363,12 @@ public class CoreTest {
         TimeOfUse t = new TimeOfUse(); t.on = true; t.start = 9 * 60; t.end = 17 * 60; t.rate = 0;
         check(t.inside(at(0, 9, 0)) && t.inside(at(0, 16, 59)) && !t.inside(at(0, 17, 0)) && !t.inside(at(0, 8, 59)),
             "time of use: 9 AM-5 PM, 9:00 in, 5:00 PM out");
-        check("free 9 AM–5 PM".equals(t.text()), "time of use: in words, free 9 AM–5 PM");
+        check("무료 09:00–17:00".equals(t.text()), "time of use: in words, free 9 AM–5 PM");
         TimeOfUse n = new TimeOfUse(); n.on = true; n.start = 23 * 60; n.end = 7 * 60; n.rate = 0.08f;
         n.days = new boolean[] { false, false, false, false, false, true, true };   // starts Sat and Sun nights
         check(n.inside(at(5, 23, 30)) && n.inside(at(6, 6, 0)) && n.inside(at(7, 3, 0)) && !n.inside(at(7, 23, 30)) && !n.inside(at(5, 3, 0)),
             "time of use: across midnight, counted on the day it starts (Sat/Sun nights, into Mon morning)");
-        check(n.text().endsWith(" weekends"), "time of use: weekends in words");
+        check(n.text().endsWith(" 주말"), "time of use: weekends in words");
         TimeOfUse all = new TimeOfUse(); all.on = true; all.start = all.end = 0;
         all.days = new boolean[] { false, false, false, false, false, true, true };
         check(all.inside(at(5, 13, 0)) && !all.inside(at(4, 13, 0)), "time of use: same start and end, the whole day (weekends)");
@@ -1443,17 +1443,18 @@ public class CoreTest {
         check(Math.abs(s.month(at(0, 19, 0))[2] - e.freeKwh) < 0.01, "more hours: only the free part counts as free");
         float[] w = r.tou.shares(at(0, 14, 0), at(0, 18, 0));
         check(Math.abs(w[0] - 0.75f) < 0.01 && Math.abs(w[1] - 0.3f) < 0.01 && Math.abs(w[2] - 0.25f) < 0.01, "more hours: the same split for a charge while off");
-        check(TimeOfUse.typedRate("14") == 0.14f && TimeOfUse.typedRate("0,145") == 0.145f && TimeOfUse.typedRate("0.14") == 0.14f && TimeOfUse.typedRate("0") == 0
-            && TimeOfUse.typedRate("14.5") == 0.145f && Float.isNaN(TimeOfUse.typedRate("")) && Float.isNaN(TimeOfUse.typedRate("-1")) && Float.isNaN(TimeOfUse.typedRate("NaN")) && Float.isNaN(TimeOfUse.typedRate("900")),
-            "rates: typed as dollars or cents");
+        check(TimeOfUse.typedRate("14") == 14f && TimeOfUse.typedRate("0,145") == 0.145f && TimeOfUse.typedRate("0.14") == 0.14f && TimeOfUse.typedRate("0") == 0
+            && TimeOfUse.typedRate("14.5") == 14.5f && Float.isNaN(TimeOfUse.typedRate("")) && Float.isNaN(TimeOfUse.typedRate("-1")) && Float.isNaN(TimeOfUse.typedRate("NaN")) && TimeOfUse.typedRate("900") == 900f,
+            "rates: typed as won per kWh");
     }
 
     /** a session log fed reading by reading, as Monitor does */
     static class Log {
         Mem m = new Mem(); Sessions x = new Sessions(m); int popups;
+        Log() { x.homeRate = 170f; x.publicRate = 480f; }
         void at(long t, Fake f) { x.update(Decoder.decode(f, t)); if (x.missed() != null) popups++; }
         void twice(long t, Fake f) { at(t, f); at(t + 5000, f); }
-        void restart() { x = new Sessions(m); x.recover(); }
+        void restart() { x = new Sessions(m); x.homeRate = 170f; x.publicRate = 480f; x.recover(); }
         java.util.List<Sessions.Session> h() { return x.history(); }
         boolean is(int n, float a, float b) { if (h().size() != n || h().get(n - 1).soc0 != a || h().get(n - 1).soc1 != b) System.out.print("  log:\n" + m.read(Sessions.LOG)); return h().size() == n && h().get(n - 1).soc0 == a && h().get(n - 1).soc1 == b; }
     }
@@ -1491,8 +1492,12 @@ public class CoreTest {
 
         l = new Log();   // wakes while still charging: one session, from before the gap
         l.twice(t0, parked(100)); l.twice(t0 + 60 * min, charging(110)); l.twice(t0 + 65 * min, charging(112)); l.twice(t0 + 66 * min, parked(112));
-        check(l.is(1, 50f, 56f) && l.h().get(0).kind.equals("ac") && Math.abs(l.h().get(0).cost - l.h().get(0).wallKwh * 0.17f) < 0.05,
-            "gaps: waking mid-charge is one session, priced whole");
+        Sessions.Session gapCharge = l.h().isEmpty() ? null : l.h().get(0);
+        boolean gapPriced = gapCharge != null && Math.abs(gapCharge.cost - gapCharge.wallKwh * 170f) < 0.2f;
+        check(l.is(1, 50f, 56f) && gapCharge != null && gapCharge.kind.equals("ac") && gapPriced,
+            "gaps: waking mid-charge is one session, priced whole: cost=" + (gapCharge == null ? "none" : gapCharge.cost)
+            + " wall=" + (gapCharge == null ? "none" : gapCharge.wallKwh) + " kwh=" + (gapCharge == null ? "none" : gapCharge.kwh)
+            + " rate=" + (gapCharge == null ? "none" : gapCharge.rate));
 
         l = new Log();   // seen starting, then asleep until it's over and unplugged
         l.twice(t0, charging(100)); l.twice(t0 + 5 * min, charging(101)); l.twice(t0 + 9 * 60 * min, parked(160)); l.twice(t0 + 541 * min, parked(160));
@@ -1860,7 +1865,7 @@ public class CoreTest {
         t.where = "Secret place"; t.start = now + 4 * 3600000L; t.end = now + 8 * 3600000L; t.departure = now + 9 * 3600000L; t.target = 80;
         x.tonight = t; x.schedule = true;
         j = x.json(s, "0.2.0", now);
-        check(j.contains("\"off_peak\":true") && j.contains("Charges at 2:00 AM") && j.contains("To 80% by 6:00 AM") && j.contains("\"start\":" + t.start), "shared: tonight: " + j);
+        check(j.contains("\"off_peak\":true") && j.contains("Charges at 02:00") && j.contains("To 80% by 06:00") && j.contains("\"start\":" + t.start), "shared: tonight: " + j);
         check(!j.contains("Secret"), "never a place's name");
         x.schedule = false;
         j = x.json(s, "0.2.0", now);
@@ -1930,12 +1935,13 @@ public class CoreTest {
 
         Mem m = new Mem();
         Sessions t = new Sessions(m);
+        t.homeRate = 170f;
         long min = 60000;
         for (int i = 0; i <= 30; i++) t.update(Decoder.decode(ac().set("DISPLAY_SOC", 104 + i), i * min));
         Sessions.Session e = t.update(Decoder.decode(unplugged(ac()).set("DISPLAY_SOC", 134), 31 * min));
         check(e != null && "ac".equals(e.kind), "a session ends when charging stops");
         check(e != null && Math.abs(e.kwh - 15 / 100f * Decoder.DEFAULT_CAPACITY_KWH) < 0.01, "energy from 52 -> 67 % of 77.4 kWh");
-        check(e != null && Math.abs(e.cost - e.wallKwh * 0.17f) < 0.001, "AC cost at the home rate");
+        check(e != null && Math.abs(e.cost - e.wallKwh * 170f) < 0.001, "AC cost at the home rate");
         check(t.history().size() == 1, "logged once");
         losses();
         Sessions t2 = new Sessions(m);
@@ -2038,12 +2044,26 @@ public class CoreTest {
         check(e != null && Float.isNaN(e.wallFull) && Math.abs(e.wallKwh / e.kwh - 1.15f) < 0.001, "wall: an impossible reading isn't used");
         Sessions.Session old = Sessions.Session.parse("1,2,ac,50.0,60.0,7.74,1.32,,0,Daily");
         check(old != null && Float.isNaN(old.wallKwh) && old.cost == 1.32f, "wall: sessions from before keep their cost");
+        check(old != null && "UNKNOWN".equals(old.currency), "currency: legacy session CSV remains unknown, not relabelled KRW");
+        Sessions.Session fresh = new Sessions.Session(); fresh.kind = "ac"; fresh.start = 10; fresh.end = 20;
+        Sessions.Session marked = Sessions.Session.parse(fresh.csv());
+        check(marked != null && "KRW".equals(marked.currency), "currency: new session CSV keeps its KRW marker on roundtrip");
+        Mem currencyLog = new Mem(); Sessions currencySessions = new Sessions(currencyLog);
+        long currencyNow = System.currentTimeMillis();
+        currencyLog.append(Sessions.LOG, (currencyNow - 1000) + "," + currencyNow + ",ac,40.0,50.0,2.00,5.00,,0,,,,,,,,,,");
+        Sessions.Session krwSession = new Sessions.Session(); krwSession.start = currencyNow;
+        krwSession.end = krwSession.start; krwSession.kind = "ac"; krwSession.kwh = 3; krwSession.cost = 600;
+        currencyLog.append(Sessions.LOG, krwSession.csv());
+        float[] month = currencySessions.month(currencyNow);
+        check(Math.abs(month[0] - 5f) < 0.01f && Math.abs(month[1] - 600f) < 0.01f,
+            "currency: monthly energy keeps legacy sessions but KRW total excludes unknown currency: " + month[0] + " kWh, " + month[1] + " cost");
         // DC: the cost stays energy x rate
         Mem d = new Mem();
         Sessions q = new Sessions(d);
+        q.publicRate = 480f;
         for (int i = 0; i <= 40; i++) q.update(Decoder.decode(realAc().set("FAST_CHARGING", 1).set("DISPLAY_SOC", 60 + i), t0 + i * 10000L));
         e = q.close();
-        check(e != null && "dc".equals(e.kind) && Float.isNaN(e.wallKwh) && Math.abs(e.cost - e.kwh * q.publicRate) < 0.001, "wall: nothing added on DC");
+        check(e != null && "dc".equals(e.kind) && Float.isNaN(e.wallKwh) && Math.abs(e.cost - e.kwh * q.publicRate) < 0.01, "wall: nothing added on DC: cost=" + e.cost + " kwh=" + e.kwh + " rate=" + e.rate + " public=" + q.publicRate);
         // a fast charge whose start wasn't seen: that part at the DC rate too
         Sessions z = new Sessions(new Mem());
         z.homeRate = 0.10f; z.publicRate = 0.50f;

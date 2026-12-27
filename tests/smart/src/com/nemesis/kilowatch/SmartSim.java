@@ -8,6 +8,7 @@ import java.util.*;
 /** Smart charging over a week of nights against the stand-in car (tests/test_smart.sh). */
 public class SmartSim {
     static int fails;
+    static String HOME, WORK;
     static void check(boolean ok, String what) { System.out.println((ok ? "ok   " : "FAIL ") + what); if (!ok) fails++; }
     static final long H = 3600000L, D = 24 * H;
 
@@ -40,7 +41,7 @@ public class SmartSim {
     static void elsewhere(Context c, SharedPreferences sp, long t, int[] econ0, int[] dep0) throws Exception {
         sp.edit().putBoolean("smartOn", true).putBoolean("smartEnough", false).putBoolean("smartWarm", false)
             .remove("smartBuffer").remove("smartFloor").remove("smartExtra").apply();
-        Monitor.place = "Home";
+        Monitor.place = HOME;
         HevSource.f.put("TARGET_SOC_SLOW", 160); HevSource.f.put("DATC_OUTSIDE_TEMP", 150);
         HevSource.g.put("getLastDepartTimeNClimateSet", dep0.clone());
         int[] mine = { 23, 0, 7, 0, 23, 0, 7, 0, 0, 0, 0, 0 };
@@ -375,6 +376,7 @@ public class SmartSim {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         CarWriter.readBack = TOOK;
         Context c = new Context();
+        HOME = Plans.all(c)[0].name; WORK = Plans.all(c)[1].name;
         SharedPreferences sp = c.getSharedPreferences("settings", 0);
         // the car: limits 80/80, off-peak off (mode 0) with 23:00-7:00 set, departure 1 on (7:30 weekdays, climate), 2 off
         HevSource.f.put("TARGET_SOC_SLOW", 160); HevSource.f.put("TARGET_SOC_QUICK", 160);
@@ -390,10 +392,10 @@ public class SmartSim {
         StringBuilder tb = new StringBuilder();
         Monitor.FileStore fs = new Monitor.FileStore(c.getFilesDir());
         for (int d = 0; d < 21; d++) {
-            tb.append(new Habits.Event(mon + d * D - 5 * H - 30 * 60000, true, "Home", d % 7 == 5 ? 35 : 50).line()).append('\n');
-            tb.append(new Habits.Event(mon + d * D + 7 * H + 40 * 60000, false, "Home", 80).line()).append('\n');
+            tb.append(new Habits.Event(mon + d * D - 5 * H - 30 * 60000, true, HOME, d % 7 == 5 ? 35 : 50).line()).append('\n');
+            tb.append(new Habits.Event(mon + d * D + 7 * H + 40 * 60000, false, HOME, 80).line()).append('\n');
             Sessions.Session x = new Sessions.Session();
-            x.kind = "ac"; x.where = "Home"; x.start = mon + d * D - 5 * H; x.end = x.start + 4 * H; x.kwh = 28; x.soc0 = 40; x.soc1 = 80;
+            x.kind = "ac"; x.where = HOME; x.start = mon + d * D - 5 * H; x.end = x.start + 4 * H; x.kwh = 28; x.soc0 = 40; x.soc1 = 80;
             fs.append(Sessions.LOG, x.csv());
         }
         fs.write(Habits.LOG, tb.toString());
@@ -402,7 +404,7 @@ public class SmartSim {
         // Monday of week 4, 18:00: arrive Home unplugged at 45 %, 2 °C outside
         long t = mon + 21 * D - 6 * H;   // Sunday 18:00 -> departure Monday 7:40
         HevSource.f.put("DATC_OUTSIDE_TEMP", 20);
-        Monitor.place = "Home";
+        Monitor.place = HOME;
         Snapshot s = snap(t, 45, false);
         System.out.println("outside " + s.outsideC + " targetAc " + s.targetAc);
         SmartCharge.step(c, s);
@@ -551,7 +553,7 @@ public class SmartSim {
             "skipped: schedule and limit back, warm-up kept");
         Monitor.place = "";
         SmartCharge.step(c, snap(t + 2 * 60000, 60, true));
-        Monitor.place = "Home";
+        Monitor.place = HOME;
         SmartCharge.step(c, snap(t + 3 * 60000, 60, true));   // "arriving" again (a GPS blip): still skipped
         SmartCharge.step(c, snap(t + 3 * 60000 + 31000, 60, true));
         settle();
@@ -569,15 +571,15 @@ public class SmartSim {
         check(econ()[8] == 3, "planned");
         SmartCharge.step(c, snap(t + 13 * H + 40 * 60000, 46, false));   // unplugged at 7:40 at 46 %: barely charged
         settle();
-        check(SmartCharge.paused(c, "Home") != null && SmartCharge.pending(sp) == 0, "ended short: paused at Home, all back");
+        check(SmartCharge.paused(c, HOME) != null && SmartCharge.pending(sp) == 0, "ended short: paused at Home, all back");
         t += D;
         SmartCharge.step(c, snap(t, 45, true));
         settle();
         check(econ()[8] == 0 && SmartCharge.status.contains("paused"), "next night: nothing held back: " + SmartCharge.status);
         SmartCharge.step(c, snap(t + 13 * H, 70, false));
         settle();
-        SmartCharge.resume(c, "Home");
-        check(SmartCharge.paused(c, "Home") == null, "resumed");
+        SmartCharge.resume(c, HOME);
+        check(SmartCharge.paused(c, HOME) == null, "resumed");
         sp.edit().putBoolean("smartEnough", true).apply();
 
         // twelfth: switching "allow changes" off while the car waits: everything back first, then off
@@ -599,16 +601,16 @@ public class SmartSim {
         t += D;
         StringBuilder wb = new StringBuilder(fs.read(Habits.LOG));
         for (int d = 0; d < 21; d++) {
-            wb.append(new Habits.Event(mon + d * D + 9 * H, true, "Work", 40).line()).append('\n');
-            wb.append(new Habits.Event(mon + d * D + 17 * H, false, "Work", 80).line()).append('\n');
+            wb.append(new Habits.Event(mon + d * D + 9 * H, true, WORK, 40).line()).append('\n');
+            wb.append(new Habits.Event(mon + d * D + 17 * H, false, WORK, 80).line()).append('\n');
         }
         fs.write(Habits.LOG, wb.toString());
         sp.edit().putBoolean("smartEnough", false).putBoolean("smartWarm", false).apply();
-        Monitor.place = "Work";
+        Monitor.place = WORK;
         long work = t + 15 * H;   // 9:00 the next day
         SmartCharge.step(c, snap(work - 8 * H, 45, true));   // plugged in at 1:00, leaves 17:00
         settle();
-        check(econ()[8] == 0 && SmartCharge.status.contains("at Home only"), "Work: not held back: " + SmartCharge.status);
+        check(econ()[8] == 0 && SmartCharge.status.contains("집에서만"), "Work: not held back: " + SmartCharge.status);
         // choices from 0.1.0 tighter than what's offered now are lifted to the safe ones; a longer margin stays
         sp.edit().putInt("smartBuffer", 15).putInt("smartExtra", 10).putInt("smartFloor", 20).apply();
         check(SmartCharge.buffer(c) == 30 && SmartCharge.extra(c) == 20 && SmartCharge.floor(c) == 30, "old tight choices: 30 min, +20 %, 30 %");

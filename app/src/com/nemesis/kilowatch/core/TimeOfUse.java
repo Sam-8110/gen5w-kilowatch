@@ -22,7 +22,7 @@ public final class TimeOfUse {
     public final List<TimeOfUse> more = new ArrayList<TimeOfUse>();   // the other windows, empty in those
     public int start = 9 * 60, end = 17 * 60;          // minutes of the day, 30-minute steps
     public boolean[] days = { true, true, true, true, true, true, true };   // Mon..Sun
-    public float rate = 0f;                             // $/kWh inside the window (0: free)
+    public float rate = 0f;                             // KRW/kWh inside the window (0: free)
 
     public TimeOfUse copy() {
         TimeOfUse t = new TimeOfUse();
@@ -131,34 +131,32 @@ public final class TimeOfUse {
     }
 
     /**
-     * A price per kWh as typed, in dollars; NaN when it isn't one. The head unit's number keys can
-     * lack a decimal point, so 2 and up is cents: "14" is $0.14 (nobody pays $2 a kWh).
+     * A Korean won price per kWh as typed. Accepts whole won or decimals; zero means free.
      */
     public static float typedRate(String v) {
         try {
             float r = Float.parseFloat(v.trim().replace(',', '.'));
-            if (r >= 2) r = Math.round(r * 1000) / 100000f;
-            return r >= 0 && r < 2 ? r : Float.NaN;
+            return r >= 0 && r <= 10000 ? r : Float.NaN;
         } catch (NumberFormatException e) {
             return Float.NaN;
         }
     }
 
-    /** "$0.14/kWh"; a third decimal only when there is one */
+    /** Korean won per kWh */
     public static String rateText(float r) {
-        return r <= 0 ? "free" : String.format(Locale.US, Math.round(r * 1000) % 10 == 0 ? "$%.2f/kWh" : "$%.3f/kWh", r);
+        return r <= 0 ? "무료" : String.format(Locale.KOREA, "₩%,.0f/kWh", r);
     }
 
-    /** "free 9 AM–5 PM", "$0.08/kWh 11 PM–7 AM weekends" */
+    /** Time window and its Korean won rate */
     public String text() {
         return rateText(rate) + " " + clock(start) + "–" + clock(end) + days();
     }
 
     /** "9 AM–5 PM", "4:30–9 PM", "All day" */
     public String hours() {
-        if (start == end) return "All day";
+        if (start == end) return "하루 종일";
         String a = clock(start);
-        return (start < end && start / 720 == end / 720 ? a.substring(0, a.length() - 3) : a) + "–" + clock(end);
+        return a + "–" + clock(end);
     }
 
     /** "" every day, " weekdays", " weekends", " Mon Wed Fri" */
@@ -166,17 +164,17 @@ public final class TimeOfUse {
         int n = 0;
         for (boolean d : days) if (d) n++;
         if (n == 7) return "";
-        if (n == 5 && !days[5] && !days[6]) return " weekdays";
-        if (n == 2 && days[5] && days[6]) return " weekends";
+        if (n == 5 && !days[5] && !days[6]) return " 평일";
+        if (n == 2 && days[5] && days[6]) return " 주말";
         StringBuilder b = new StringBuilder();
-        String[] names = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+        String[] names = { "월", "화", "수", "목", "금", "토", "일" };
         for (int i = 0; i < 7; i++) if (days[i]) b.append(' ').append(names[i]);
-        return b.length() == 0 ? " no days" : b.toString();
+        return b.length() == 0 ? " 선택된 요일 없음" : b.toString();
     }
 
     static String clock(int m) {
         int h = m / 60 % 24, mm = m % 60;
-        return (h % 12 == 0 ? 12 : h % 12) + (mm == 0 ? "" : ":" + (mm < 10 ? "0" : "") + mm) + (h < 12 ? " AM" : " PM");
+        return String.format(Locale.KOREA, "%02d:%02d", h, mm);
     }
 
     /** one field of a saved place: on,start,end,days bits,rate; the other windows after it, each behind a ";" */
@@ -215,7 +213,7 @@ public final class TimeOfUse {
             int b = Integer.parseInt(p[3]);
             for (int i = 0; i < 7; i++) t.days[i] = (b >> i & 1) == 1;
             float r = Float.parseFloat(p[4]);
-            t.rate = r >= 0 && r < 100 ? r : 0;
+            t.rate = r >= 0 && r <= 10000 ? r : 0;
         } catch (NumberFormatException e) {
             return null;
         }

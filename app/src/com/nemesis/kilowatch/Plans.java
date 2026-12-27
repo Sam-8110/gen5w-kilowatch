@@ -8,19 +8,19 @@ import com.nemesis.kilowatch.core.ChargePlan;
 /**
  * Quick presets (limits and current only) and places (a whole plan each), kept in the
  * app's settings. Places: the owner's own (Home and Work to start with; up to MAX_OWN,
- * added and deleted on the places page), then "Anywhere else" always last, the one sent on
+ * added and deleted on the places page), then "기타 장소" always last, the one sent on
  * plug-in away from every saved spot (Geofence). Each place can have its own charging cost.
  *
  * Saved as "place<i>" for the owner's places (count in "placeCount") and "placeElse".
- * Before several places, "Anywhere else" was "place2" with a fixed count of 2: moved once.
+ * Before several places, "기타 장소" was "place2" with a fixed count of 2: moved once.
  */
 final class Plans {
     private Plans() {}
 
     static final int PRESETS = 4;
-    /** the owner's own places, not counting "Anywhere else" */
+    /** the owner's own places, not counting "기타 장소" */
     static final int MAX_OWN = 7;
-    static final String[] PRESET_WHAT = { "Everyday limit, full current", "Full for a long drive", "Gentle, for long stays", "Lowest current, quietest" };
+    static final String[] PRESET_WHAT = { "일상 충전 · 최대 전류", "장거리 주행 · 완충", "배터리 보호 · 장시간 주차", "저전류 · 저소음" };
 
     /** bumped on every add or delete, so the geofence starts over with the new list */
     static volatile int listVersion;
@@ -54,13 +54,13 @@ final class Plans {
         return "AC " + p.acLimit + "% · DC " + p.dcLimit + "%";
     }
 
-    /** the owner's places, not counting "Anywhere else" */
+    /** the owner's places, not counting "기타 장소" */
     static int own(Context c) {
         SharedPreferences s = migrate(prefs(c));
         return Math.max(0, Math.min(MAX_OWN, s.getInt("placeCount", 2)));
     }
 
-    /** every place, "Anywhere else" last */
+    /** every place, "기타 장소" last */
     static ChargePlan[] all(Context c) {
         int n = own(c);
         ChargePlan[] out = new ChargePlan[n + 1];
@@ -84,19 +84,19 @@ final class Plans {
         prefs(c).edit().putString(isElse(c, i) ? "placeElse" : "place" + i, p.encode()).apply();
     }
 
-    /** adds a place before "Anywhere else"; its index, or -1 when there are already MAX_OWN */
+    /** adds a place before "기타 장소"; its index, or -1 when there are already MAX_OWN */
     static int add(Context c) {
         int n = own(c);
         if (n >= MAX_OWN) return -1;
         ChargePlan p = new ChargePlan();
-        p.name = "Place " + (n + 1);
+        p.name = "장소 " + (n + 1);
         p.acLimit = 80; p.dcLimit = 100; p.current = 0;
         prefs(c).edit().putString("place" + n, p.encode()).putInt("placeCount", n + 1).apply();
         listVersion++;
         return n;
     }
 
-    /** deletes one of the owner's places ("Anywhere else" stays) */
+    /** deletes one of the owner's places ("기타 장소" stays) */
     static void delete(Context c, int i) {
         int n = own(c);
         if (i < 0 || i >= n) return;
@@ -111,17 +111,17 @@ final class Plans {
     private static ChargePlan defPreset(int i) {
         ChargePlan p = new ChargePlan();
         switch (i) {
-            case 0: p.name = "Daily"; p.acLimit = 80; p.dcLimit = 100; p.current = 0; break;
-            case 1: p.name = "Road trip"; p.acLimit = 100; p.dcLimit = 100; p.current = 0; break;
-            case 2: p.name = "Battery care"; p.acLimit = 60; p.dcLimit = 80; p.current = 1; break;
-            default: p.name = "Quiet"; p.acLimit = 80; p.dcLimit = 100; p.current = 2; break;
+            case 0: p.name = "일상"; p.acLimit = 80; p.dcLimit = 100; p.current = 0; break;
+            case 1: p.name = "장거리 주행"; p.acLimit = 100; p.dcLimit = 100; p.current = 0; break;
+            case 2: p.name = "배터리 보호"; p.acLimit = 60; p.dcLimit = 80; p.current = 1; break;
+            default: p.name = "저소음"; p.acLimit = 80; p.dcLimit = 100; p.current = 2; break;
         }
         return p;
     }
 
     private static ChargePlan defPlace(int i) {
         ChargePlan p = new ChargePlan();
-        p.name = i == 0 ? "Home" : i == 1 ? "Work" : "Place " + (i + 1);
+        p.name = i == 0 ? "집" : i == 1 ? "직장" : "장소 " + (i + 1);
         p.acLimit = i == 1 ? 70 : 80;
         p.dcLimit = 100;
         p.current = 0;
@@ -130,7 +130,7 @@ final class Plans {
 
     private static ChargePlan defElse() {
         ChargePlan p = new ChargePlan();
-        p.name = "Anywhere else";
+        p.name = "기타 장소";
         p.acLimit = 80; p.dcLimit = 100; p.current = 0;
         return p;
     }

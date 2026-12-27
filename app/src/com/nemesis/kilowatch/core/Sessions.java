@@ -18,6 +18,8 @@ public final class Sessions {
     public static final class Session {
         public long start, end;
         public String kind;            // ac, dc, away
+        /** Currency of cost/rate fields. Missing marker in older CSV means legacy/unknown. */
+        public String currency = "KRW";
         public float soc0, soc1, kwh, cost, peakKw = Float.NaN;
         public float range0 = Float.NaN, range1 = Float.NaN;   // km, start and latest (while open; not logged)
         public boolean estimated;      // from the battery level change, not watched live
@@ -41,7 +43,7 @@ public final class Sessions {
         boolean resumed;               // carried on after a restart: the range at plug-in isn't known any more
 
         public String csv() {
-            return String.format(Locale.US, "%d,%d,%s,%.1f,%.1f,%.2f,%.2f,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
+            return String.format(Locale.US, "%d,%d,%s,%.1f,%.1f,%.2f,%.2f,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
                 start, end, kind, soc0, soc1, kwh, cost, Float.isNaN(peakKw) ? "" : String.format(Locale.US, "%.1f", peakKw),
                 estimated ? 1 : 0, place.replace(',', ' '), where.replace(',', ' '),
                 Float.isNaN(rate) ? "" : String.format(Locale.US, "%.3f", rate),
@@ -52,7 +54,7 @@ public final class Sessions {
                 Float.isNaN(wallKwh) ? "" : String.format(Locale.US, "%.2f", wallKwh),
                 Float.isNaN(wallFull) ? "" : String.format(Locale.US, "%.1f", wallFull),
                 freeKwh > 0 ? String.format(Locale.US, "%.2f", freeKwh) : "",
-                touMixed ? "1" : "");
+                touMixed ? "1" : "", currency);
         }
 
         /** the file with this session's samples (time, battery %, kW), one every 30 s */
@@ -82,6 +84,9 @@ public final class Sessions {
                     if (p.length > 17 && !p[17].isEmpty()) s.wallFull = Float.parseFloat(p[17]);
                     if (p.length > 18 && !p[18].isEmpty()) s.freeKwh = Float.parseFloat(p[18]);
                     s.touMixed = p.length > 19 && "1".equals(p[19]);
+                    // Old session files have no currency column: retain their numbers, but do not
+                    // silently relabel historical USD/unknown costs as KRW.
+                    s.currency = p.length > 20 && "KRW".equals(p[20]) ? "KRW" : "UNKNOWN";
                 } catch (NumberFormatException e) { s.wallKwh = s.wallFull = Float.NaN; }
                 return s;
             } catch (NumberFormatException e) {
@@ -107,7 +112,7 @@ public final class Sessions {
     public static final String OPEN = "open.csv";
 
     private final Store store;
-    public float homeRate = 0.17f, publicRate = 0.48f;   // $/kWh, from the settings
+    public float homeRate = Float.NaN, publicRate = Float.NaN;   // KRW/kWh, set by the owner
     /**
      * A pause while still plugged in shorter than this stays in the same session: solar
      * charging that stops and starts with the clouds, a charger that pauses, a top-up after the
@@ -256,10 +261,20 @@ public final class Sessions {
             if (!live && ref != null) missed = a;
             a.kind = s.state == Snapshot.State.DC || s.fast ? "dc" : "ac";
             a.place = place;
-            if ("dc".equals(a.kind)) finish(a, a.kwh > 0 ? a.kwh / (a.soc1 - a.soc0) * 100 : capacity(s));   // at the DC rate, now that it's known
+            if ("dc".equals(a.kind)) {
+                finish(a, a.kwh > 0 ? a.kwh / (a.soc1 - a.soc0) * 100 : capacity(s));   // at the DC rate, now that it's known
+                a.lastSoc = s.soc;   // finish() has already priced the whole rise
+                a.lastAt = s.time;
+            } else {
+                // This rise began before the head unit woke. Leave it for price() below,
+                // which can split it across time-of-use rates just like a continuously watched charge.
+                a.lastSoc = a.soc0;
+                a.lastAt = a.start;
+                a.battCost = a.touKwh = a.touCost = a.freeKwh = 0;
+                a.touMixed = false;
+                a.touRate = Float.NaN;
+            }
             a.estimated = !live;
-            a.lastSoc = s.soc;
-            a.lastAt = s.time;
             open = a;
             blind = !live && !s.plugged;
             lastSample = Long.MIN_VALUE / 2;
@@ -638,7 +653,8 @@ public final class Sessions {
         for (Session x : history()) {
             c.setTimeInMillis(x.end);
             if (c.get(java.util.Calendar.MONTH) != m || c.get(java.util.Calendar.YEAR) != y) continue;
-            kwh += x.kwh; cost += x.cost;
+            kwh += x.kwh;
+            if ("KRW".equals(x.currency)) cost += x.cost;  // legacy/unknown currency is never mixed into a KRW total
             free += x.freeKwh;
         }
         return new float[] { kwh, cost, free };

@@ -304,7 +304,7 @@ final class SmartCharge {
         if ((parts & SCHED) == 0 || !on(c)) {
             // not this part
         } else if (!holdsAt(c, where)) {
-            why.add("ready just in time works at " + home(c) + " only");
+            why.add("적시 충전은 " + home(c) + "에서만 작동합니다");
         } else if (paused != null) {
             why.add(paused);
         } else if (s.soc < floor(c)) {
@@ -367,7 +367,7 @@ final class SmartCharge {
         }
 
         if (said.isEmpty()) {
-            status = "At " + where + ": charging as usual" + (why.isEmpty() ? "" : " (" + join(why, "; ") + ")");
+            status = where + ": 평소처럼 충전" + (why.isEmpty() ? "" : " (" + join(why, "; ") + ")");
             return;
         }
         final Changes ch = Changes.between(car, want);

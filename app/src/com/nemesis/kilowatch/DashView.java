@@ -49,7 +49,7 @@ import java.util.Map;
 /**
  * The whole app is drawn here at 1920x720 (the head unit's screen) and scaled to the
  * view: a rail on the left (Charging, Plan, History, Remote, Signals) and the page.
- * Only the Plan page's "Send" (after the owner allowed changes) sends anything to the car,
+ * Only the Plan page's "전송" (after the owner allowed changes) sends anything to the car,
  * through CarWriter.
  */
 final class DashView extends View {
@@ -128,7 +128,7 @@ final class DashView extends View {
         squeeze = 1;
         if (!own) {
             Paint m = new Paint(Paint.ANTI_ALIAS_FLAG);
-            String[] say = { "Charging status 6.6 kW, Last 10 minutes, Usual departure 7:40 AM 0123456789", "charges at plug-in" };
+            String[] say = { "Charging status 6.6 kW, Last 10 minutes, Usual departure 7:40 AM 0123456789", "케이블 연결 시 충전" };
             Typeface[] a = { REGULAR, MEDIUM, LIGHT }, b = { regular, medium, light };
             m.setTextSize(100);
             for (int i = 0; i < 3; i++) for (String s : say) {
@@ -347,7 +347,7 @@ final class DashView extends View {
         prefs().edit().putBoolean("pixelMode", pixelMode).apply();
         if (pixelMode) {
             List<String> l = new ArrayList<String>();
-            l.add("Tap the car to race it. Seven more taps go back.");
+            l.add("자동차를 눌러 경주하세요. 일곱 번 더 누르면 돌아갑니다.");
             show("Insert coin", l, 5000);
         }
     }
@@ -553,8 +553,8 @@ final class DashView extends View {
         text(raced(g.metres), 740, 66, 44, TEXT, light, Paint.Align.CENTER);
         art(ELECTRON, 920, 52, false, 0xFF9BF0FF);
         text(String.valueOf(g.electrons), 945, 63, 34, TEXT, light, Paint.Align.LEFT);
-        if (prefs().getFloat("racerBest", 0) > 0) text("Best " + raced(prefs().getFloat("racerBest", 0)), 1190, 62, 28, DIM, regular, Paint.Align.RIGHT);
-        button("Leave", lw - 220, 18, lw - 36, 88, false, true, new Runnable() { public void run() { race = null; } });
+        if (prefs().getFloat("racerBest", 0) > 0) text("최고 기록 " + raced(prefs().getFloat("racerBest", 0)), 1190, 62, 28, DIM, regular, Paint.Align.RIGHT);
+        button("나가기", lw - 220, 18, lw - 36, 88, false, true, new Runnable() { public void run() { race = null; } });
 
         if (g.phase == Racer.RUN) return;
         boolean over = g.phase == Racer.OVER;
@@ -563,19 +563,19 @@ final class DashView extends View {
         cover(580, 230, 1340, 600);
         p.setColor(0xF20F171F); p.setStyle(Paint.Style.FILL); c.drawRoundRect(r, 18, 18, p);
         p.setColor(CYAN); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); c.drawRoundRect(r, 18, 18, p); p.setStyle(Paint.Style.FILL);
-        text(over ? raceBest ? "New best!" : "Out of electrons" : "Pixel racer", 960, 300, 48, TEXT, light, Paint.Align.CENTER);
+        text(over ? raceBest ? "최고 기록!" : "전력 부족" : "픽셀 레이싱", 960, 300, 48, TEXT, light, Paint.Align.CENTER);
         String a, b;
         if (over) {
             a = raced(g.metres) + " · " + g.electrons + (g.electrons == 1 ? " electron" : " electrons") + " · " + g.cones + (g.cones == 1 ? " cone" : " cones");
-            b = g.size < 100 ? "Charge longer for a bigger battery." : "That was on the biggest battery.";
+            b = g.size < 100 ? "더 오래 충전하면 배터리 잔량이 늘어납니다." : "가장 큰 배터리 기준입니다.";
         } else {
             a = "Tap a lane to steer. Miss the cones, grab the electrons.";
-            b = g.size > 50 ? "This charge gives you a " + Math.round(g.size) + "% battery." : "Plug in for a bigger battery.";
+            b = g.size > 50 ? "이번 충전으로 배터리 잔량이 " + Math.round(g.size) + "%가 됩니다." : "충전 케이블을 연결해 더 충전하세요.";
         }
         text(a, 960, 366, 28, TEXT, regular, Paint.Align.CENTER);
         text(b, 960, 412, 28, CYAN, regular, Paint.Align.CENTER);
         boolean ready = !over || now - raceOver > 700;   // not on a last tap meant for the road
-        button(over ? "Race again" : "Start", 760, 470, 1160, 566, true, ready, new Runnable() { public void run() {
+        button(over ? "다시 경주" : "시작", 760, 470, 1160, 566, true, ready, new Runnable() { public void run() {
             if (g.phase == Racer.OVER) newRace();
             if (race != null) race.start();
         } });
@@ -836,9 +836,9 @@ final class DashView extends View {
     // ---------------------------------------------------------------- widgets
 
     private void button(String s, float l, float t, float rr, float b, boolean primary, boolean enabled, Runnable run) {
-        if (s.equals("Back") || inSheet && (s.equals("Done") || s.equals("Cancel"))) {
+        if (s.equals("뒤로") || inSheet && (s.equals("완료") || s.equals("취소"))) {
             wayBack = run;
-            if (framed && s.equals("Back")) return;   // ccNC's own back is on screen
+            if (framed && s.equals("뒤로")) return;   // ccNC's own back is on screen
         }
         r.set(l, t, rr, b);
         p.setStyle(Paint.Style.FILL);
@@ -942,10 +942,10 @@ final class DashView extends View {
         e.setInputType(type);
         e.setSelection(e.getText().length());
         new AlertDialog.Builder(getContext()).setTitle(title).setView(e)
-            .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+            .setPositiveButton("확인", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) { a.got(e.getText().toString().trim()); invalidate(); }
             })
-            .setNegativeButton("Cancel", null).show();
+            .setNegativeButton("취소", null).show();
     }
 
     private SharedPreferences prefs() {
@@ -1082,7 +1082,7 @@ final class DashView extends View {
     // ---------------------------------------------------------------- pages
 
     private void waiting() {
-        text("Waiting for the car", 1010, 340, 46, TEXT, light, Paint.Align.CENTER);
+        text("차량 정보 기다리는 중", 1010, 340, 46, TEXT, light, Paint.Align.CENTER);
         text(Monitor.status == null ? "" : Monitor.status, 1010, 390, 26, DIM, regular, Paint.Align.CENTER);
     }
 
@@ -1148,8 +1148,8 @@ final class DashView extends View {
         text(t[0], l, 112, 42, TEXT, medium, Paint.Align.LEFT);
         // only what the title and the numbers don't say (Nick, 2026-12-26: less text here)
         int to = Math.round(target);
-        String sub = live ? (to > 0 ? to + "% at " : "Done at ") + Format.doneAt(s) : heat && !v2l || t[1].equals("Not plugged in") ? "" : t[1];
-        if (!roomy && (!heat || v2l)) sub = live ? (s.fast ? "DC · " : "AC · ") + sub : t[1];   // there's room for a little more in Kilowatch's own look (Nick, 2026-12-26)
+        String sub = live ? (to > 0 ? to + "% at " : "완료 예정 ") + Format.doneAt(s) : heat && !v2l || t[1].equals("충전 케이블 미연결") ? "" : t[1];
+        if (!roomy && (!heat || v2l)) sub = live ? (s.fast ? "급속 · " : "완속 · ") + sub : t[1];   // there's room for a little more in Kilowatch's own look (Nick, 2026-12-26)
         text(fitW(sub, 640, 28), l, 154, 28, s.state == Snapshot.State.STOPPED ? AMBER : DIM, regular, Paint.Align.LEFT);
         float w = text(Format.pct(s.soc), l - 6, 298, 148, TEXT, light, Paint.Align.LEFT);
         text("%", l + w + 4, 298, 56, DIM, light, Paint.Align.LEFT);
@@ -1164,11 +1164,11 @@ final class DashView extends View {
         if (heat && s.battTempC != Integer.MIN_VALUE) {
             c.save(); c.translate(l - 154, wide ? roomy ? -118 : -92 : -62); warmBar(s, PrecondControl.state, bc[0], now); c.restore();
         } else {
-            String b = s.battTempC == Integer.MIN_VALUE ? "" : "Battery " + Format.temp(s, s.battTempC);
+            String b = s.battTempC == Integer.MIN_VALUE ? "" : "배터리 " + Format.temp(s, s.battTempC);
             if (bc[1] != null) b += (b.isEmpty() ? "" : " · ") + (b.isEmpty() ? bc[0] : bc[0].toLowerCase(java.util.Locale.US));
             if (wide && !roomy && !Float.isNaN(s.soc)) b += (b.isEmpty() ? "" : " \u00b7 ") + "\u2248 " + Format.num(com.nemesis.kilowatch.core.Energy.kwh(s.soc, capKwh()), 1) + " kWh";
             text(fitW(b, 520, 28), l, wide ? roomy ? 344 : 356 : 396, 28, heat ? AMBER : DIM, regular, Paint.Align.LEFT);
-            if (!roomy && !wide && target > 0 && bc[1] == null) text((v2l ? "stops at " : "limit ") + to + "%", rr, 396, 28, DIM, regular, Paint.Align.RIGHT);
+            if (!roomy && !wide && target > 0 && bc[1] == null) text((v2l ? "종료 잔량 " : "한도 ") + to + "%", rr, 396, 28, DIM, regular, Paint.Align.RIGHT);
         }
 
         // the one button that matters now, and its line
@@ -1180,11 +1180,11 @@ final class DashView extends View {
             button(doing(ctx, doing), l, bt, rr, bb, false, false, null);
             line = "";
         } else if (held(s)) {
-            button("Resume charging", l, bt, rr, bb, true, ok && !popupBusy, new Runnable() { public void run() { resumeNow(); } });
+            button("충전 재개", l, bt, rr, bb, true, ok && !popupBusy, new Runnable() { public void run() { resumeNow(); } });
             line = "";
         } else if (SmartCharge.holding(ctx) && s.plugged && !s.charging) {
-            button("Skip tonight", l, bt, rr, bb, false, ok, new Runnable() { public void run() { SmartCharge.skip(ctx); } });
-            line = roomy ? "" : "Uses the car's own schedule";
+            button("오늘 밤 건너뛰기", l, bt, rr, bb, false, ok, new Runnable() { public void run() { SmartCharge.skip(ctx); } });
+            line = roomy ? "" : "차량 자체 예약 설정 사용";
         } else if (pc.offered(s) && !(s.charging && !pc.shownOn(s))) {
             boolean shown = pc.shownOn(s), cold = !shown && pc.suggest(s);
             precondButton(l, bt, rr, bb, shown, new Runnable() { public void run() { PrecondControl.toggle(ctx, s); } });
@@ -1192,10 +1192,10 @@ final class DashView extends View {
             if (shown || cold) lc = AMBER;
         } else if (s.charging) {
             String why = com.nemesis.kilowatch.core.Stop.why(s);
-            button("Stop charging", l, bt, rr, bb, false, why == null && ok && !popupBusy, new Runnable() { public void run() { stopNow(); } });
-            line = why != null ? (why.startsWith("the battery is below") ? "Can't stop below 50%" : "Can't stop: " + why) : !ok ? "Changes are off in Settings" : "";   // what happens to the limit is said when it's tapped
+            button("충전 중지", l, bt, rr, bb, false, why == null && ok && !popupBusy, new Runnable() { public void run() { stopNow(); } });
+            line = why != null ? (why.startsWith("the battery is below") ? "50% 미만에서는 중지할 수 없습니다." : "충전 중지 불가: " + why) : !ok ? "설정에서 변경 기능이 꺼져 있습니다." : "";   // what happens to the limit is said when it's tapped
         } else if (CarWriter.limited(ctx)) {
-            button("Put limits back", l, bt, rr, bb, true, ok && !popupBusy, new Runnable() { public void run() { resumeNow(); } });
+            button("기존 한도 복원", l, bt, rr, bb, true, ok && !popupBusy, new Runnable() { public void run() { resumeNow(); } });
             line = "Limits return when you unplug"; lc = AMBER;
         } else line = "";
         if (!roomy || wide && !heat) text(fitW(line, rr - l, 26), (l + rr) / 2, bb + (roomy ? 30 : 34), 26, lc, regular, Paint.Align.CENTER);
@@ -1206,7 +1206,7 @@ final class DashView extends View {
         final boolean open = s.portDoor == ChargePort.DOOR_OPEN;
         if (s.park && !s.plugged) {
             button("", mid - 140, low(540) - up, mid + 140, low(598) - up, false, ok, new Runnable() { public void run() { portDoor(open); } });
-            String label = open ? "Close port" : "Charge port";
+            String label = open ? "충전구 닫기" : "충전구";
             p.setTextSize(28); p.setTypeface(medium);
             float tw = p.measureText(label), x = mid - (tw + 34) / 2;
             socket(x + 12, low(569) - up, ok ? (open ? AMBER : TEXT) : GREY);
@@ -1214,15 +1214,15 @@ final class DashView extends View {
         }
         String said = Monitor.notice;
         if (said != null && System.currentTimeMillis() - Monitor.noticeTime < 15 * 60000) text(fitW(said, 860, 28), mid, wide ? roomy ? 502 : 573 : low(622), 28, TEXT, regular, Paint.Align.CENTER);
-        else if (open && !s.plugged) text("Charge port open", mid, low(622), 28, AMBER, medium, Paint.Align.CENTER);
-        else if (!roomy && !Monitor.place.isEmpty()) text(fitW("At " + Monitor.place, 860, 28), mid, wide ? roomy ? 502 : 573 : low(622), 28, DIM, regular, Paint.Align.CENTER);
+        else if (open && !s.plugged) text("충전구 열림", mid, low(622), 28, AMBER, medium, Paint.Align.CENTER);
+        else if (!roomy && !Monitor.place.isEmpty()) text(fitW("장소: " + Monitor.place, 860, 28), mid, wide ? roomy ? 502 : 573 : low(622), 28, DIM, regular, Paint.Align.CENTER);
 
         // right: the number of the moment over a short list
         float L = 1420 + E, R = 1876 + E, y = 300;
         String[] st = status(s);
-        boolean idle = "Last session".equals(st[0]);
+        boolean idle = "최근 충전".equals(st[0]);
         String range = Format.dist(s, s.rangeKm) + " " + Format.unit(s);
-        text(idle ? "" : s.powerEstimated && live && !(wide && s.derated) ? "Estimated" : wide && s.derated ? st[4] : live ? "" : st[0], R, 112, 28, wide && s.derated ? AMBER : DIM, regular, Paint.Align.RIGHT);
+        text(idle ? "" : s.powerEstimated && live && !(wide && s.derated) ? "예상" : wide && s.derated ? st[4] : live ? "" : st[0], R, 112, 28, wide && s.derated ? AMBER : DIM, regular, Paint.Align.RIGHT);
         String unit = idle ? Format.unit(s) : st[2];
         float uw = text(unit, R, 226, 42, DIM, regular, Paint.Align.RIGHT);
         text(idle ? Format.dist(s, s.rangeKm) : st[1], R - uw - 12, 226, 120, TEXT, light, Paint.Align.RIGHT);
@@ -1231,7 +1231,7 @@ final class DashView extends View {
         final Sessions.Session now1 = live && Monitor.sessions != null ? Monitor.sessions.current() : null;
         final float step = now1 != null ? roomy ? 49 : 56 : roomy ? 62 : 70, under = step / 2 - 10;
         // Kilowatch's own look says a little more: the range at the limit, what's in the battery, when the last session was
-        String at = roomy || Float.isNaN(s.rangeAtTargetKm) || v2l || target <= 0 ? "" : Format.dist(s, s.rangeAtTargetKm) + " " + Format.unit(s) + " at " + to + "%";
+        String at = roomy || Float.isNaN(s.rangeAtTargetKm) || v2l || target <= 0 ? "" : Format.dist(s, s.rangeAtTargetKm) + " " + Format.unit(s) + " · " + to + "%";
         float in = roomy || wide ? Float.NaN : com.nemesis.kilowatch.core.Energy.kwh(s.soc, capKwh());
         String held = Float.isNaN(in) ? "" : "\u2248 " + Format.num(in, 1) + " kWh";
         if (idle && !at.isEmpty()) text(at, R, 262, 28, DIM, regular, Paint.Align.RIGHT);
@@ -1251,12 +1251,12 @@ final class DashView extends View {
         }
         if (asking) livePanel(s, L, R);
         else if (idle) {
-            item("Limits", "AC " + st[6] + " · DC " + st[8], L, R, y, under, null); y += step;
+            item("충전 한도", "AC " + st[6] + " · DC " + st[8], L, R, y, under, null); y += step;
             final Sessions.Session last = lastSession();
             Runnable see = last == null ? null : new Runnable() { public void run() { page = 2; session = last; drive = null; trip = null; sessionFromCharging = true; } };
-            if (roomy || last == null) item("Last session", last == null ? Format.DASH : st[1] + " " + st[2], L, R, y, under, see);
+            if (roomy || last == null) item("최근 충전", last == null ? Format.DASH : st[1] + " " + st[2], L, R, y, under, see);
             else {   // and when, and from what to what
-                text("Last session", L, y, 28, DIM, regular, Paint.Align.LEFT);
+                text("최근 충전", L, y, 28, DIM, regular, Paint.Align.LEFT);
                 text(st[1] + " " + st[2], R - 26, y, 28, TEXT, medium, Paint.Align.RIGHT);
                 text(fitW(st[3] + " \u00b7 " + st[4], R - L - 26, 26), R - 26, y + 36, 26, DIM, regular, Paint.Align.RIGHT);
                 text("\u203a", R, y + 18, 32, DIM, regular, Paint.Align.RIGHT);
@@ -1265,19 +1265,19 @@ final class DashView extends View {
             }
             y += step;
         } else {
-            item(live ? "Time left" : st[5], st[6], L, R, y, under, Float.isNaN(per) || s.soc >= 99 ? null : new Runnable() { public void run() { askReady(); } }); y += step;
-            item(live ? "Added" : st[7], st[8], L, R, y, under, null); y += step;
-            item("Range", range + (now1 != null && !at.isEmpty() ? " \u00b7 " + at.replace(" " + Format.unit(s) + " at ", " at ") : ""), L, R, y, under, null); y += step;
-            if (!at.isEmpty() && now1 == null) { item("Range at " + to + "%", at.substring(0, at.indexOf(" at ")), L, R, y, under, null); y += step; }
+            item(live ? "남은 시간" : st[5], st[6], L, R, y, under, Float.isNaN(per) || s.soc >= 99 ? null : new Runnable() { public void run() { askReady(); } }); y += step;
+            item(live ? "충전량" : st[7], st[8], L, R, y, under, null); y += step;
+            item("주행 가능 거리", range + (now1 != null && !at.isEmpty() ? " \u00b7 " + at.replace(" " + Format.unit(s) + " · ", " · ") : ""), L, R, y, under, null); y += step;
+            if (!at.isEmpty() && now1 == null) { item("충전 후 예상 거리 " + to + "%", at.substring(0, at.indexOf(" · ")), L, R, y, under, null); y += step; }
         }
-        if (!held.isEmpty()) { item("In the battery", held, L, R, y, under, null); y += step; }
+        if (!held.isEmpty()) { item("배터리에 저장", held, L, R, y, under, null); y += step; }
         if (!wide && !asking && SmartCharge.tonight(ctx) != null && s.plugged) {   // while it charges the bar is there: the plan is in Settings
-            item("Smart charging", "Tonight's plan", L, R, y, under, new Runnable() { public void run() { tonightOpen = true; } }); y += step;
+            item("스마트 충전", "오늘 밤 충전 계획", L, R, y, under, new Runnable() { public void run() { tonightOpen = true; } }); y += step;
         }
         Trips.Next nx = live || v2l ? null : nextTrip(s);
         if (nx != null) {   // the usual outing from here, and what would be left
             int left = nx.back(s.soc);
-            item(nx.to + " and back", left < 5 ? "Charge first" : left + "% left", L, R, y, under, null);
+            item(nx.to + " 왕복", left < 5 ? "먼저 충전 필요" : left + "% left", L, R, y, under, null);
             if (left < 15) { r.set(L - 20, y - 26, L - 14, y + 6); p.setColor(AMBER); c.drawRoundRect(r, 3, 3, p); }   // tight
         }
     }
@@ -1330,7 +1330,7 @@ final class DashView extends View {
                 p.setStyle(Paint.Style.FILL); p.setStrokeCap(Paint.Cap.BUTT);
             }
         }
-        String goal = "limit " + Math.round(to) + "%";
+        String goal = "한도 " + Math.round(to) + "%";
         p.setTextSize(26); p.setTypeface(moved >= 0 ? medium : regular);
         float gw = p.measureText(goal), gx = Math.min(rr - gw, Math.max(l, xt - gw / 2));
         if (target > 0) text(goal, gx, b + 36, 26, moved >= 0 ? TEXT : DIM, moved >= 0 ? medium : regular, Paint.Align.LEFT); else gx = rr;
@@ -1409,7 +1409,7 @@ final class DashView extends View {
         }
         hair(l, rr, b);
         if (chargeTop <= 0) return;
-        text("Peak " + Format.num(chargeTop, chargeTop >= 100 ? 0 : 1) + " kW", rr, b + 32, 26, DIM, regular, Paint.Align.RIGHT);
+        text("최대 " + Format.num(chargeTop, chargeTop >= 100 ? 0 : 1) + " kW", rr, b + 32, 26, DIM, regular, Paint.Align.RIGHT);
         if (chargeShade == null || chargeColor != A + (int) key) {
             chargeColor = A + (int) key;
             chargeShade = new LinearGradient(0, t, 0, b, sk(tint(A, 0x58)), sk(tint(A, 0x06)), Shader.TileMode.CLAMP);
@@ -1427,23 +1427,23 @@ final class DashView extends View {
         final ChargePlan car = ChargePlan.fromCar(s);
         final boolean ok = CarWriter.allowed(ctx);
         float l = 44, rr = 760;
-        item("Charge limits", "AC " + pct(car.acLimit) + "  ·  DC " + pct(car.dcLimit), l, rr, at(100), null);
-        item("AC charging current", cur(car.current), l, rr, at(158), null);
+        item("충전 한도", "AC " + pct(car.acLimit) + "  ·  DC " + pct(car.dcLimit), l, rr, at(100), null);
+        item("AC 충전 전류", cur(car.current), l, rr, at(158), null);
         boolean same = car.weekday != null && java.util.Arrays.equals(car.weekday, car.weekend);
-        text("Off-peak hours", l, at(216), 28, DIM, regular, Paint.Align.LEFT);
+        text("경부하 시간", l, at(216), 28, DIM, regular, Paint.Align.LEFT);
         text(Changes.window(car.weekday) + (car.weekday == null ? "" : same ? " every day" : " weekdays"), rr, at(216), 28, TEXT, medium, Paint.Align.RIGHT);
         if (car.offPeakMode >= 0) text(ChargePlan.modeName(car.offPeakMode), l, at(250), 26, DIM, regular, Paint.Align.LEFT);
         if (!same && car.weekend != null) text(Changes.window(car.weekend) + " weekends", rr, at(250), 28, TEXT, medium, Paint.Align.RIGHT);
         hair(l, rr, at(270));
-        text("Departures", l, at(310), 28, DIM, regular, Paint.Align.LEFT);
+        text("출발 시간", l, at(310), 28, DIM, regular, Paint.Align.LEFT);
         text(car.hasDepartures() ? fitW(Changes.dep(car.deps[0]), 520, 28) : Format.DASH, rr, at(310), 28, TEXT, medium, Paint.Align.RIGHT);
-        if (car.hasDepartures()) text(car.deps[1].on ? fitW(Changes.dep(car.deps[1]), 520, 28) : "Second one off", rr, at(344), 28, car.deps[1].on ? TEXT : DIM, car.deps[1].on ? medium : regular, Paint.Align.RIGHT);
+        if (car.hasDepartures()) text(car.deps[1].on ? fitW(Changes.dep(car.deps[1]), 520, 28) : "두 번째 출발 시간 꺼짐", rr, at(344), 28, car.deps[1].on ? TEXT : DIM, car.deps[1].on ? medium : regular, Paint.Align.RIGHT);
         hair(l, rr, at(364));
-        text("Battery conditioning", l, at(412), 28, DIM, regular, Paint.Align.LEFT);
+        text("배터리 컨디셔닝", l, at(412), 28, DIM, regular, Paint.Align.LEFT);
         if (car.conditioning < 0) text(Format.DASH, rr, at(412), 28, TEXT, medium, Paint.Align.RIGHT);
         else toggle(rr - 56, at(402) - 16, car.conditioning == 1, new Runnable() { public void run() {
                 ChargePlan w = new ChargePlan();
-                w.name = car.conditioning == 1 ? "Battery conditioning off" : "Battery conditioning on";
+                w.name = car.conditioning == 1 ? "배터리 컨디셔닝 끄기" : "배터리 컨디셔닝 켜기";
                 w.conditioning = car.conditioning == 1 ? 0 : 1;
                 open(car, w);
             } });
@@ -1452,16 +1452,16 @@ final class DashView extends View {
         final FullCharge fc = FullChargeControl.get(ctx);
         final boolean full = fc.active() || fc.once;
         String back = fc.active() ? FullCharge.limits(fc.back()) : "";
-        text("Charge to 100% once", l, at(482), 28, TEXT, medium, Paint.Align.LEFT);
-        text(fitW(!full ? "Then your own limits go back" : (fc.kind == FullCharge.MONTHLY ? "Monthly full charge" : "On")
+        text("이번만 100% 충전", l, at(482), 28, TEXT, medium, Paint.Align.LEFT);
+        text(fitW(!full ? "충전 후 기존 한도로 복귀" : (fc.kind == FullCharge.MONTHLY ? "매월 완충" : "켜짐")
             + (back.isEmpty() ? ": waiting for the car's limits" : ": back to " + back + " when full"), 540, 26), l, at(516), 26, DIM, regular, Paint.Align.LEFT);
-        button(full ? "Cancel" : "Start", rr - 160, at(490) - 30, rr, at(490) + 30, false, full || ok, new Runnable() { public void run() {
+        button(full ? "취소" : "시작", rr - 160, at(490) - 30, rr, at(490) + 30, false, full || ok, new Runnable() { public void run() {
             new Thread(new Runnable() { public void run() { if (full) FullChargeControl.cancel(ctx); else FullChargeControl.once(ctx); postInvalidate(); } }, "kilowatch-fullcharge").start();
         } });
         hair(l, rr, at(536));
         String ml = monthlyLine(fc, ok);
-        text("Full charge once a month", l, at(578), 28, TEXT, medium, Paint.Align.LEFT);
-        text(fitW(ml, 600, 26), l, at(612), 26, fc.monthly && ml.startsWith("Needs") ? AMBER : DIM, regular, Paint.Align.LEFT);
+        text("매월 100% 충전", l, at(578), 28, TEXT, medium, Paint.Align.LEFT);
+        text(fitW(ml, 600, 26), l, at(612), 26, fc.monthly && ml.startsWith("필요:") ? AMBER : DIM, regular, Paint.Align.LEFT);
         toggle(rr - 56, at(582) - 16, fc.monthly, new Runnable() { public void run() { FullChargeControl.setMonthly(ctx, !FullChargeControl.get(ctx).monthly); } });
 
         float d = roomy ? 0 : 24, L = 824, R = 1876 + E, pw = (R - L - 20) / 2;
@@ -1471,22 +1471,22 @@ final class DashView extends View {
             float x = L + (i % 2) * (pw + 20), y = 64 + (i / 2) * (roomy ? 136 : 144);
             tile(x, y, x + pw, y + 120);
             text(fitW(pr.name, pw - 190, 34), x + 26, y + 52, 34, TEXT, medium, Paint.Align.LEFT);
-            text(cur(pr.current) + " current", x + 26, y + 92, 28, DIM, regular, Paint.Align.LEFT);
+            text(cur(pr.current) + " 전류", x + 26, y + 92, 28, DIM, regular, Paint.Align.LEFT);
             text(pr.acLimit + "%", x + pw - (planEdit ? 66 : 26), y + 78, 52, TEXT, light, Paint.Align.RIGHT);
             if (planEdit) { editable(x, y, x + pw, y + 120); pencil(x + pw - 30, y + 28, CYAN); }
             hit(x, y, x + pw, y + 120, new Runnable() { public void run() {
                 if (planEdit) { presetIdx = k; presetEdit = Plans.preset(getContext(), k).copy(); } else open(car, pr);
             } });
         }
-        text("Places", L, 386 + d, 28, DIM, regular, Paint.Align.LEFT);
-        button(planEdit ? "Done" : "Edit", R - 150, 344 + d, R, 404 + d, planEdit, true, new Runnable() { public void run() { planEdit = !planEdit; } });
-        if (planEdit) button("+ Add place", R - 390, 344 + d, R - 166, 404 + d, false, Plans.own(ctx) < Plans.MAX_OWN, new Runnable() { public void run() {
+        text("충전 장소", L, 386 + d, 28, DIM, regular, Paint.Align.LEFT);
+        button(planEdit ? "완료" : "편집", R - 150, 344 + d, R, 404 + d, planEdit, true, new Runnable() { public void run() { planEdit = !planEdit; } });
+        if (planEdit) button("+ 장소 추가", R - 390, 344 + d, R - 166, 404 + d, false, Plans.own(ctx) < Plans.MAX_OWN, new Runnable() { public void run() {
             int k = Plans.add(ctx);
             if (k >= 0) { editPlace(k); editing = true; }
         } });
         else if (CarWriter.doing != 0) button(doing(ctx, CarWriter.doing), R - 440, 344 + d, R - 166, 404 + d, false, false, null);
         else if (CarWriter.stopped(ctx)) button(undo(ctx), R - 440, 344 + d, R - 166, 404 + d, true, ok && !popupBusy, new Runnable() { public void run() { resumeNow(); } });
-        else button("V2L and Utility Mode", R - 476, 344 + d, R - 166, 404 + d, false, true, new Runnable() { public void run() { powerOpen = true; v2lTo = 0; utilityArmed = 0; } });
+        else button("V2L 및 유틸리티 모드", R - 476, 344 + d, R - 166, 404 + d, false, true, new Runnable() { public void run() { powerOpen = true; v2lTo = 0; utilityArmed = 0; } });
         final ChargePlan[] all = Plans.all(ctx);
         int n = all.length, cols = n <= 6 ? 3 : n <= 8 ? 4 : 5;
         float gap = 14, cw = (R - L - gap * (cols - 1)) / cols, ch = n <= 3 ? 112 : 80;
@@ -1499,14 +1499,14 @@ final class DashView extends View {
             text(fitW(pl.name, cw - 44, 28), x + 20, y + (n <= 3 ? 48 : 35), 28, TEXT, medium, Paint.Align.LEFT);
             String rate = pl.tou.on ? touTag(pl) : Float.isNaN(pl.rate) ? "" : " · " + rateText(pl.rate);
             if (n > 3) rate = rate.replace("/kWh", "");   // no room, and the sum says it
-            text(fitW("AC " + pct(pl.acLimit) + (rate.isEmpty() && n <= 3 ? " · " + cur(pl.current) + " current" : rate) + (auto ? " · auto" : ""), cw - 32, 26), x + 20, y + (n <= 3 ? 86 : 66), 26, DIM, regular, Paint.Align.LEFT);
+            text(fitW("완속 " + pct(pl.acLimit) + (rate.isEmpty() && n <= 3 ? " · " + cur(pl.current) + " 전류" : rate) + (auto ? " · 자동" : ""), cw - 32, 26), x + 20, y + (n <= 3 ? 86 : 66), 26, DIM, regular, Paint.Align.LEFT);
             if (planEdit) { editable(x, y, x + cw, y + ch); pencil(x + cw - 26, y + 26, CYAN); }
             hit(x, y, x + cw, y + ch, new Runnable() { public void run() {
                 if (planEdit) { editPlace(k); editing = true; } else open(car, pl);
             } });
         }
-        String hint = planEdit ? "Tap a preset or place to change it" : CarWriter.stopped(ctx) ? CarWriter.limited(ctx) ? "Charge stopped: your limits are lowered until you unplug" : "Charge stopped"
-            : ok ? "Tap a preset or place to send it to the car" : "Sending is off: switch it on in Settings";
+        String hint = planEdit ? "프리셋 또는 장소를 눌러 변경하세요." : CarWriter.stopped(ctx) ? CarWriter.limited(ctx) ? "충전 중지됨: 케이블을 뽑을 때까지 충전 한도가 낮아집니다." : "충전 중지됨"
+            : ok ? "프리셋 또는 장소를 눌러 차량에 적용하세요." : "전송 기능이 꺼져 있습니다. 설정에서 켜세요.";
         text(hint, L, low(614), 26, planEdit || ok && !CarWriter.stopped(ctx) ? DIM : AMBER, regular, Paint.Align.LEFT);
     }
 
@@ -1684,34 +1684,34 @@ final class DashView extends View {
     }
 
     private static String lim(int t) {
-        return t > 0 ? "full to " + t + "% " : "";
+        return t > 0 ? "완충 목표 " + t + "% " : "";
     }
 
     /** title, line under it, status line */
     private String[] titles(Snapshot s) {
-        if (held(s) && CarWriter.doing == CarWriter.STOPPING) return new String[] { "Stopping", "Checking that it stays stopped" };
-        if (held(s) && CarWriter.doing == CarWriter.STARTING) return new String[] { "Starting", "Waiting for the car" };
-        if (held(s)) return new String[] { "Charging stopped", "Plugged in, until you resume" };
+        if (held(s) && CarWriter.doing == CarWriter.STOPPING) return new String[] { "중지 중", "충전 중지 상태 확인 중" };
+        if (held(s) && CarWriter.doing == CarWriter.STARTING) return new String[] { "Starting", "차량 정보 기다리는 중" };
+        if (held(s)) return new String[] { "충전 중지됨", "케이블 연결됨 · 재개 대기" };
         String done = Format.doneAt(s);
         if (heating(s) && !s.charging && s.state != Snapshot.State.V2L) {
-            return new String[] { "Warming the battery", (s.battTempC == Integer.MIN_VALUE ? "" : "Battery " + Format.temp(s, s.battTempC) + " · ")
+            return new String[] { "배터리 예열 중", (s.battTempC == Integer.MIN_VALUE ? "" : "배터리 " + Format.temp(s, s.battTempC) + " · ")
                 + "ready for fast charging when it's warm" };
         }
         switch (s.state) {
-            case AC: return new String[] { "Charging", "AC · " + lim(s.targetAc) + "at " + done };
-            case DC: return new String[] { "Fast charging", "DC · " + lim(s.targetDc) + "at " + done };
+            case AC: return new String[] { "충전", "완속 · " + lim(s.targetAc) + "at " + done };
+            case DC: return new String[] { "급속 충전 중", "급속 · " + lim(s.targetDc) + "at " + done };
             case WAITING: {
                 com.nemesis.kilowatch.core.JustInTime.Plan sp = SmartCharge.active;
-                if (sp != null) return new String[] { "Smart charging", "Starts " + com.nemesis.kilowatch.core.Habits.clock(sp.startMin)
+                if (sp != null) return new String[] { "스마트 충전", "시작 " + com.nemesis.kilowatch.core.Habits.clock(sp.startMin)
                     + " · ready by " + Format.clock(sp.ready) };
-                return new String[] { "Scheduled", "Plugged in, waiting to start" };
+                return new String[] { "예약됨", "케이블 연결됨 · 시작 대기" };
             }
-            case DONE: return new String[] { "Charge complete", "At your limit · unplug any time" };
-            case STOPPED: return new String[] { "Charging stopped", "Stopped before your limit (code " + Math.max(s.stopCode, s.alarmCode) + ")" };
-            case V2L: return new String[] { "V2L", "Powering devices" + (s.v2lStopSoc > 0 ? " · stops at " + s.v2lStopSoc + "%" : "") };
-            case IDLE: if (s.utility) return new String[] { "Utility Mode", "Press the car's power button to end it" };
-                return new String[] { "Parked", "Car on · climate running" };
-            default: return s.utility ? new String[] { "Utility Mode", "Press the car's power button to end it" } : new String[] { "Ready to drive", "Not plugged in" };
+            case DONE: return new String[] { "충전 완료", "설정한 한도에 도달했습니다 · 언제든 분리 가능" };
+            case STOPPED: return new String[] { "충전 중지됨", "설정 한도 도달 전 중지됨 (코드 " + Math.max(s.stopCode, s.alarmCode) + ")" };
+            case V2L: return new String[] { "V2L", "외부 기기에 전력 공급" + (s.v2lStopSoc > 0 ? " · 종료 잔량 " + s.v2lStopSoc + "%" : "") };
+            case IDLE: if (s.utility) return new String[] { "유틸리티 모드", "차량 전원 버튼을 눌러 종료하세요." };
+                return new String[] { "주차됨", "차량 전원 켜짐 · 공조 작동 중" };
+            default: return s.utility ? new String[] { "유틸리티 모드", "차량 전원 버튼을 눌러 종료하세요." } : new String[] { "주행 준비 완료", "충전 케이블 미연결" };
         }
     }
 
@@ -1728,7 +1728,7 @@ final class DashView extends View {
      */
     private void warmBar(Snapshot s, Precondition pc, String what, long now) {
         float l = 154, rr = 502, y = 471, h = 4;
-        text("Battery " + Format.temp(s, s.battTempC), l, 456, 24, TEXT, regular, Paint.Align.LEFT);
+        text("배터리 " + Format.temp(s, s.battTempC), l, 456, 24, TEXT, regular, Paint.Align.LEFT);
         text(Format.temp(s, Precondition.WARM_C), rr, 456, 24, GREY, regular, Paint.Align.RIGHT);
         r.set(l, y, rr, y + h);
         p.setColor(0xFF1C2833); c.drawRoundRect(r, h / 2, h / 2, p);
@@ -1737,7 +1737,7 @@ final class DashView extends View {
         p.setColor(tint(AMBER, 0xB0)); c.drawRoundRect(r, h / 2, h / 2, p);
         int m = pc.minutesLeft();
         String eta = f >= 1 ? " · warm" : m > 0 ? " · about " + Format.duration(m) : "";
-        text(fitW((m > 0 && f < 1 ? what.replace("Conditioning · ", "").replace("heating", "Heating") : what) + eta, rr - l, 24), l, 504, 24, AMBER, regular, Paint.Align.LEFT);
+        text(fitW((m > 0 && f < 1 ? what.replace("Conditioning · ", "").replace("heating", "가열 중") : what) + eta, rr - l, 24), l, 504, 24, AMBER, regular, Paint.Align.LEFT);
     }
 
     /** the Precondition button: dark when off, amber when on, a heat icon before the word */
@@ -1751,7 +1751,7 @@ final class DashView extends View {
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f); p.setColor(tint(AMBER, 0x70));
             c.drawRoundRect(r, rad, rad, p); p.setStyle(Paint.Style.FILL);
         }
-        String label = on ? "Preconditioning" : "Precondition";
+        String label = on ? "배터리 예열" : "예열 시작";
         int fg = on ? 0xFF1A1206 : TEXT;
         p.setTextSize(32); p.setTypeface(medium);
         float tw = p.measureText(label), iw = 28, gap = 12;
@@ -1779,12 +1779,12 @@ final class DashView extends View {
 
     /** the conditioning line under the battery ring; [1] non-null when something is running */
     private static String[] conditioningLine(Snapshot s) {
-        String heat = !Float.isNaN(s.heaterW) && s.heaterW >= 100 ? "heating " + Format.num(s.heaterW / 1000f, 1) + " kW" : null;
-        String cool = !Float.isNaN(s.coolW) && s.coolW >= 100 ? "cooling " + Format.num(s.coolW / 1000f, 1) + " kW" : null;
+        String heat = !Float.isNaN(s.heaterW) && s.heaterW >= 100 ? "가열 " + Format.num(s.heaterW / 1000f, 1) + " kW" : null;
+        String cool = !Float.isNaN(s.coolW) && s.coolW >= 100 ? "냉각 " + Format.num(s.coolW / 1000f, 1) + " kW" : null;
         String run = heat != null ? heat : cool;
-        if (s.condActive == 1) return new String[] { "Conditioning" + (run == null ? "" : " · " + run), "on" };
-        if (run != null) return new String[] { "Battery " + run, "on" };
-        if (s.condActive == 0) return new String[] { s.conditioning ? "Conditioning ready" : "Conditioning off", null };
+        if (s.condActive == 1) return new String[] { "컨디셔닝" + (run == null ? "" : " · " + run), "on" };
+        if (run != null) return new String[] { "배터리 " + run, "on" };
+        if (s.condActive == 0) return new String[] { s.conditioning ? "컨디셔닝 준비됨" : "컨디셔닝 꺼짐", null };
         return new String[] { "", null };
     }
 
@@ -1796,20 +1796,20 @@ final class DashView extends View {
             added += " · +" + Format.dist(s, cur.range1 - cur.range0) + " " + Format.unit(s);   // range added
         switch (s.state) {
             case AC: case DC:
-                return new String[] { s.powerEstimated ? "Charging · estimated" : "Charging status",
+                return new String[] { s.powerEstimated ? "충전 중 · 추정값" : "충전 상태",
                     Format.num(s.powerKw, s.powerKw >= 100 ? 0 : 1), "kW",
-                    "", s.derated ? "Power held back by the car" : "",   // the limit and the time are under the title
+                    "", s.derated ? "차량에서 충전 전력을 제한 중" : "",   // the limit and the time are under the title
                     "Time remaining", Format.duration(s.minutesLeft), "Energy added", added };
             case V2L:
-                return new String[] { "V2L output", Format.num(s.powerKw, 1), "kW", "", "",
+                return new String[] { "V2L 출력", Format.num(s.powerKw, 1), "kW", "", "",
                     "Stops at", s.v2lStopSoc > 0 ? s.v2lStopSoc + "%" : Format.DASH, "Time until then", Format.duration(s.v2lMinutesLeft) };
             case IDLE:
-                return new String[] { "Using now", Format.num(s.climateW / 1000f, 1), "kW", "Climate", "while parked",
+                return new String[] { "현재 사용", Format.num(s.climateW / 1000f, 1), "kW", "공조", "while parked",
                     "Battery heating", Float.isNaN(s.heaterW) ? Format.DASH : Format.num(s.heaterW, 0) + " W",
                     "Electronics", Float.isNaN(s.electronicsW) ? Format.DASH : Format.num(s.electronicsW, 0) + " W" };
             default: {
                 Sessions.Session last = lastSession();
-                return new String[] { "Last session", last == null ? Format.DASH : Format.num(last.kwh, 1), "kWh",
+                return new String[] { "최근 충전", last == null ? Format.DASH : Format.num(last.kwh, 1), "kWh",
                     last == null ? "No session yet" : Format.day(last.end) + ", " + Format.clock(last.end),
                     last == null ? "" : Format.pct(last.soc0) + " → " + Format.pct(last.soc1) + "%",
                     "AC limit", s.targetAc < 0 ? Format.DASH : s.targetAc + "%", "DC limit", s.targetDc < 0 ? Format.DASH : s.targetDc + "%" };
@@ -1883,11 +1883,11 @@ final class DashView extends View {
         boolean back = w != null && s.usingW() < 0;
 
         // left: what it uses now, over the car
-        text(w == null ? "Energy" : back ? "Going back in" : "Using now", l, 112, 42, TEXT, medium, Paint.Align.LEFT);
+        text(w == null ? "에너지" : back ? "회생 제동" : "현재 사용", l, 112, 42, TEXT, medium, Paint.Align.LEFT);
         if (w != null) {
             float bw = text(Format.num(Math.abs(s.usingW()) / 1000f, 1), l - 6, 226, 120, back ? GREEN : TEXT, light, Paint.Align.LEFT);
             text("kW", l + bw + 8, 226, 42, back ? GREEN : DIM, regular, Paint.Align.LEFT);
-        } else text("Shows while the car is on", l, 154, 28, DIM, regular, Paint.Align.LEFT);
+        } else text("차량 전원이 켜지면 표시됩니다.", l, 154, 28, DIM, regular, Paint.Align.LEFT);
         final float k = 0.84f, cx = l - 6, cy = roomy ? 238 : 258;   // the car as on the page of its own, moved and smaller
         carImage();
         long now = SystemClock.uptimeMillis();
@@ -1901,8 +1901,8 @@ final class DashView extends View {
         if (flowOf != s || flowE != key) { ribbons(w, cx + (PACK_R - 4 - 122) * k, x1 + 28, 28, cy + ((PACK_T + PACK_B) / 2 - 205) * k); flowOf = s; flowE = key; }
         float dt = Math.min(100, now - flowAt) / 1000f, x = x1 + 28, a = x1 + (roomy ? 420 : 390), b = x1 + (roomy ? 600 : 560);
         flowAt = now;
-        text("Now", a, 88, 28, DIM, regular, Paint.Align.RIGHT);
-        text("This drive", b, 88, 28, DIM, regular, Paint.Align.RIGHT);
+        text("현재", a, 88, 28, DIM, regular, Paint.Align.RIGHT);
+        text("이번 주행", b, 88, 28, DIM, regular, Paint.Align.RIGHT);
         for (int i = 0; i < 4; i++) {
             boolean on = w != null && Math.abs(w[i]) >= 10;
             float y = rowY(i);
@@ -1912,7 +1912,7 @@ final class DashView extends View {
             p.setColor(tint(color, on ? 0x2C : 0x14)); c.drawCircle(x, y, 28, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2); p.setColor(tint(color, on ? 0xFF : 0x66)); c.drawCircle(x, y, 28, p);
             useIcon(i, x, y, on ? TEXT : GREY);
-            text(i == 0 && ribbonBack[0] && on ? "Regen" : com.nemesis.kilowatch.core.Power.NAMES[i], x + 56, y + 10, 28, TEXT, regular, Paint.Align.LEFT);
+            text(i == 0 && ribbonBack[0] && on ? "회생 제동" : com.nemesis.kilowatch.core.Power.NAMES[i], x + 56, y + 10, 28, TEXT, regular, Paint.Align.LEFT);
             // the motors come in whole kW, the rest finer
             text(w == null ? Format.DASH : Format.num(Math.abs(w[i]) / 1000f, i == 0 || !on ? 0 : 1) + " kW", a, y + 10, 28, on ? ribbonBack[i] ? GREEN : TEXT : GREY, medium, Paint.Align.RIGHT);
             text(wh == null ? Format.DASH : (wh[i] < 0 ? "\u2212" : "") + Format.num(Math.abs(wh[i]) / 1000f, 2) + " kWh", b, y + 10, 28, DIM, regular, Paint.Align.RIGHT);
@@ -1927,7 +1927,7 @@ final class DashView extends View {
         // right: this drive, a number over a short list
         float total = wh == null ? Float.NaN : com.nemesis.kilowatch.core.Power.total(wh), km = Monitor.drives == null ? Float.NaN : Monitor.drives.km();
         boolean far = wh != null && !Float.isNaN(km);
-        text("This drive" + (far ? " \u00b7 " + Format.num(s.miles ? km / 1.609344f : km, 1) + " " + Format.unit(s) : ""), R, 112, 28, DIM, regular, Paint.Align.RIGHT);
+        text("이번 주행" + (far ? " \u00b7 " + Format.num(km, 1) + " " + Format.unit(s) : ""), R, 112, 28, DIM, regular, Paint.Align.RIGHT);
         float uw = wh == null ? 0 : text("kWh", R, 226, 42, DIM, regular, Paint.Align.RIGHT);
         text(wh == null ? "" : (total < -50 ? "\u2212" : "") + Format.num(Math.abs(total) / 1000f, 1), R - uw - 12, 226, 120, TEXT, light, Paint.Align.RIGHT);
         float y = 288, step = roomy ? 54 : 60;
@@ -1935,24 +1935,24 @@ final class DashView extends View {
             float[] usual = usualKm();
             int pc = usual == null ? UNKNOWN : Math.round((total / 1000f / km / (usual[1] / usual[0]) - 1) * 100);
             String eff = Format.efficiency(s, km, total / 1000f);
-            text("Efficiency", L, y, 28, DIM, regular, Paint.Align.LEFT);
+            text("전비", L, y, 28, DIM, regular, Paint.Align.LEFT);
             float ew = text(eff, R, y, 28, tone(pc), medium, Paint.Align.RIGHT);
             if (pc != UNKNOWN && Math.abs(pc) >= 8) markEff(s, R - ew - 28, y - 10, pc);
             hair(L, R, y + 19); y += step;
         }
         float got = wh == null || Monitor.drives == null ? Float.NaN : Monitor.drives.regen();
-        if (!Float.isNaN(got)) { line4("Recovered", "+" + Format.num(got / 1000f, 2) + " kWh", L, R, y); y += step; }
+        if (!Float.isNaN(got)) { line4("회생 에너지", "+" + Format.num(got / 1000f, 2) + " kWh", L, R, y); y += step; }
         String cost = climateCost(s);
         if (!cost.isEmpty()) { line4("Climate used", cost, L, R, y); y += step; }
         float left = com.nemesis.kilowatch.core.Energy.kwh(s.soc, capKwh());
-        if (!Float.isNaN(left)) line4("In the battery", "\u2248 " + Format.num(left, 1) + " kWh", L, R, y, false);
+        if (!Float.isNaN(left)) line4("배터리에 저장", "\u2248 " + Format.num(left, 1) + " kWh", L, R, y, false);
 
         // the last ten minutes, on the wallpaper
-        text("Last 10 minutes", l, low(500), 28, DIM, regular, Paint.Align.LEFT);
+        text("최근 10분", l, low(500), 28, DIM, regular, Paint.Align.LEFT);
         float zero = top + (bottom - top) * chartScale[0] / (chartScale[0] - chartScale[1]);
-        if (!chartAny) { text("Fills in while the car is on", (l + R) / 2, low(578), 28, DIM, regular, Paint.Align.CENTER); return; }
+        if (!chartAny) { text("차량 전원이 켜져 있을 때 측정됩니다.", (l + R) / 2, low(578), 28, DIM, regular, Paint.Align.CENTER); return; }
         hair(l, R - 8, zero);
-        text("Average " + Format.num(curveAvg, curveAvg < 10 ? 1 : 0) + " kW" + (peakKw >= 5 ? " \u00b7 peak " + Format.num(peakKw, 0) : ""), R, low(500), 28, DIM, regular, Paint.Align.RIGHT);
+        text("평균 " + Format.num(curveAvg, curveAvg < 10 ? 1 : 0) + " kW" + (peakKw >= 5 ? " \u00b7 peak " + Format.num(peakKw, 0) : ""), R, low(500), 28, DIM, regular, Paint.Align.RIGHT);
         c.save(); c.clipRect(l, top - 10, R + 6, bottom + 10);
         p.setColor(0xFF000000); p.setShader(underShade); c.drawPath(under, p);
         p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
@@ -1975,7 +1975,7 @@ final class DashView extends View {
     /** what climate has used on this drive, as range (core/Drives) */
     private String climateCost(Snapshot s) {
         if (!s.carOn || Monitor.drives == null) return "";
-        float km = Drives.climateKm(s.driveWh, Monitor.drives.km(), usualKm()), v = s.miles ? km / 1.609344f : km;
+        float km = Drives.climateKm(s.driveWh, Monitor.drives.km(), usualKm()), v = km;
         return v < 0.1f ? "" : "\u2248 " + Format.num(v, v < 9.95f ? 1 : 0) + " " + Format.unit(s) + " of range";
     }
 
@@ -2077,7 +2077,7 @@ final class DashView extends View {
     /** up, down, or a dash for about usual; 16 wide from x, its middle at y */
     private void mark(float x, float y, int pc) { mark(x, y, pc, false); }
 
-    /** beside an efficiency: the arrow goes the way that number went (more mi/kWh is less energy; kWh/100 km goes with it) */
+    /** beside an efficiency: the arrow goes the way that number went (more km/kWh is better) */
     private void markEff(Snapshot s, float x, float y, int pc) { mark(x, y, pc, s.miles); }
 
     private void mark(float x, float y, int pc, boolean turned) {
@@ -2101,7 +2101,7 @@ final class DashView extends View {
         text(say, l + 44, t + 31, 26, color, medium, Paint.Align.LEFT);
     }
 
-    private static String used(int pc) { return Math.abs(pc) < 8 ? "About your usual" : "Used " + Math.abs(pc) + "% " + (pc > 0 ? "more" : "less") + " than usual"; }
+    private static String used(int pc) { return Math.abs(pc) < 8 ? "평소와 비슷함" : "사용량 " + Math.abs(pc) + "% " + (pc > 0 ? "more" : "less") + " 평소보다"; }
 
     /** what is usual for a drive: its regular trip's other drives, else all driving; null: too few */
     private float[] usualFor(Drives.Drive d) {
@@ -2118,7 +2118,7 @@ final class DashView extends View {
         return g;
     }
 
-    /** efficiency from 1 to 6 mi/kWh, right is better in either unit; the usual marked under it (NaN: none) */
+    /** efficiency in km/kWh; right is better; the usual marked under it (NaN: none) */
     private void effGauge(Snapshot s, float x, float end, float y, float kmPerKwh, float usual) {
         p.setStyle(Paint.Style.FILL); p.setColor(0xFF0F1D24); r.set(x, y, end, y + 22); c.drawRoundRect(r, 5, 5, p);
         if (!Float.isNaN(kmPerKwh)) {
@@ -2131,7 +2131,7 @@ final class DashView extends View {
         if (Float.isNaN(usual)) return;
         float at = gauge(x, end, usual);
         p.setColor(DIM); c.drawRect(at - 1, y + 22, at + 1, y + 30, p);
-        String u = "usual " + Format.efficiency(s, usual, 1).split(" ")[0];
+        String u =  "평소 " + Format.efficiency(s, usual, 1).split(" ")[0];
         p.setTextSize(24); p.setTypeface(regular);
         float half = p.measureText(u) / 2;
         text(u, Math.max(x + half, Math.min(end - half, at)), y + 50, 24, DIM, regular, Paint.Align.CENTER);
@@ -2247,7 +2247,7 @@ final class DashView extends View {
 
     private static String cur(int v) { return v >= 0 && v < 3 ? ChargePlan.CURRENT[v] : Format.DASH; }
 
-    /** a cost per kWh in words: "free" or "$0.17/kWh" */
+    /** kWh당 충전 요금 표시 */
     /** a rate for a text box, always with a decimal point ("0.14") */
     private static String num(float r) {
         return String.format(java.util.Locale.US, Math.round(r * 1000) % 10 == 0 ? "%.2f" : "%.3f", r);
@@ -2266,17 +2266,17 @@ final class DashView extends View {
     private static String monthlyLine(FullCharge fc, boolean allowed) {
         if (!fc.monthly) return "The owner's manual recommends it, on AC.";
         if (fc.kind == FullCharge.MONTHLY) return "Now: AC limit 100% until full, then back to " + FullCharge.limits(fc.back()) + ".";
-        if (!allowed) return "Needs “Let Kilowatch change charge settings” on.";
+        if (!allowed) return "필요: “Let Kilowatch change charge settings” on.";
         long n = fc.nextDue();
         if (n <= System.currentTimeMillis())
-            return fc.monthlyWindow(System.currentTimeMillis()) ? "Due: the AC limit goes to 100% until the battery is full."
+            return fc.monthlyWindow(System.currentTimeMillis()) ? "예정: 배터리가 완충될 때까지 완속 충전 한도를 100%로 설정합니다."
                 : "Due: waits for a place's free hours, then 100% on AC.";
         return "Next " + FullCharge.day(n) + ": AC limit to 100% until full, then back.";
     }
 
     private void resumeNow() {
         final Context ctx = getContext();
-        run(CarWriter.limited(ctx) ? "Putting your limits back" : "Starting the charge", new Task() { public List<String> run() {
+        run(CarWriter.limited(ctx) ? "기존 충전 한도 복원 중" : "충전 시작 중", new Task() { public List<String> run() {
             return one(CarWriter.resume(ctx, "the car's screen"));
         } });
     }
@@ -2288,12 +2288,12 @@ final class DashView extends View {
     private static String doing(Context ctx, int what) { return what == CarWriter.STOPPING ? "Stopping\u2026" : CarWriter.limited(ctx) ? "Putting limits back\u2026" : "Starting\u2026"; }
 
     /** what undoes a stop: a start, or the limits it lowered back */
-    private static String undo(Context ctx) { return CarWriter.limited(ctx) ? "Put limits back" : "Resume charging"; }
+    private static String undo(Context ctx) { return CarWriter.limited(ctx) ? "기존 한도 복원" : "충전 재개"; }
 
     /** Stop charging, straight away (CarWriter.stop) */
     private void stopNow() {
         final Context ctx = getContext();
-        run("Stopping the charge", new Task() { public List<String> run() {
+        run("충전 중지 중", new Task() { public List<String> run() {
             List<String> l = one(CarWriter.stop(ctx, "the car's screen", true));
             if (l.get(0).startsWith("Limit lowered")) l.add("Your limits go back when you unplug, or with “Put limits back”.");
             return l;
@@ -2318,16 +2318,16 @@ final class DashView extends View {
 
     private void portDoor(final boolean close) {
         final Context ctx = getContext();
-        run("Charge port", new Task() { public List<String> run() { return one(close ? ChargePort.close(ctx) : ChargePort.open(ctx)); } });
+        run("충전구", new Task() { public List<String> run() { return one(close ? ChargePort.close(ctx) : ChargePort.open(ctx)); } });
     }
 
     /** sends a plan (preset, place, a setting) straight away; the popup shows what the car took */
     private void open(ChargePlan car, ChargePlan want) {
         final Changes ch = Changes.between(car, want);
-        final String name = ch.result.name == null || ch.result.name.isEmpty() ? "Settings" : ch.result.name;
+        final String name = ch.result.name == null || ch.result.name.isEmpty() ? "설정" : ch.result.name;
         final Context ctx = getContext();
         if (!CarWriter.allowed(ctx)) {
-            show(name, one("Not sent: switch on “Let Kilowatch change charge settings” in Settings."), 6000);
+            show(name, one("전송하지 않았습니다: 설정에서 ‘KiloWatch의 충전 설정 변경 허용’을 켜세요."), 6000);
             return;
         }
         if (ch.none()) {
@@ -2398,7 +2398,7 @@ final class DashView extends View {
         c.drawRoundRect(r, 18, 18, p); p.setStyle(Paint.Style.FILL);
         text(popupBusy ? popupTitle + "…" : popupTitle, 592, 66, 30, TEXT, regular, Paint.Align.LEFT);
         float y = 104;
-        if (popupBusy) text("Sending, then reading back what the car took", 592, y, 24, DIM, regular, Paint.Align.LEFT);
+        if (popupBusy) text("차량에 전송한 뒤 적용 여부를 확인합니다.", 592, y, 24, DIM, regular, Paint.Align.LEFT);
         for (String l : lines) y = wrap(l, 592, y, 740, 26, CYAN) + 4;
         c.restore();
         if (!popupBusy) hit(560, 24, 1360, 24 + h, new Runnable() { public void run() { popupTitle = null; } });
@@ -2427,7 +2427,7 @@ final class DashView extends View {
     private void places(Snapshot s) {
         final ChargePlan car = ChargePlan.fromCar(s);
         card(128, 24, 560, 696);
-        text("Places", 160, 84, 34, TEXT, light, Paint.Align.LEFT);
+        text("충전 장소", 160, 84, 34, TEXT, light, Paint.Align.LEFT);
         final Context ctx = getContext();
         button("+ Add", 404, 42, 536, 102, false, Plans.own(ctx) < Plans.MAX_OWN, new Runnable() { public void run() {
             int k = Plans.add(ctx);
@@ -2439,7 +2439,7 @@ final class DashView extends View {
         final int each = more ? PLACE_ROWS - 1 : PLACE_ROWS;
         if (placeIdx != placeSeen) { placeSeen = placeIdx; placesFrom = more ? placeIdx / each * each : 0; }   // the chosen one shows
         if (!more || placesFrom >= n) placesFrom = 0;
-        if (more) button("More places", 152, 116 + each * 62, 536, 116 + each * 62 + 56, false, true, new Runnable() { public void run() {
+        if (more) button("장소 더 보기", 152, 116 + each * 62, 536, 116 + each * 62 + 56, false, true, new Runnable() { public void run() {
             placesFrom = placesFrom + each < n ? placesFrom + each : 0;
         } });
         for (int i = placesFrom; i < Math.min(n, placesFrom + each); i++) {
@@ -2453,7 +2453,7 @@ final class DashView extends View {
             text(fit(pl.name, 20), 172, t + 37, 26, TEXT, regular, Paint.Align.LEFT);
             p.setTextSize(26); p.setTypeface(regular);
             float left = 324 - p.measureText(fit(pl.name, 20));   // no room for both: the limit alone
-            String cost = (pl.tou.on ? (pl.tou.more.isEmpty() && pl.tou.rate <= 0 ? "free hrs · " : pl.tou.more.size() + 2 + " rates · ") : Float.isNaN(pl.rate) ? "" : rateText(pl.rate) + " · ") + pct(pl.acLimit);
+            String cost = (pl.tou.on ? (pl.tou.more.isEmpty() && pl.tou.rate <= 0 ? "무료 시간 · " : pl.tou.more.size() + 2 + "개 요금 · ") : Float.isNaN(pl.rate) ? "" : rateText(pl.rate) + " · ") + pct(pl.acLimit);
             p.setTextSize(24);
             text(p.measureText(cost) > left ? pct(pl.acLimit) : cost, 516, t + 37, 24, DIM, regular, Paint.Align.RIGHT);
             hit(152, t, 536, t + 56, new Runnable() { public void run() { editPlace(k); } });
@@ -2463,13 +2463,13 @@ final class DashView extends View {
         final ChargePlan e = edit;
         card(584, 24, 1896 + E, 696);
         text(e.name, 616, 84, 34, TEXT, light, Paint.Align.LEFT);
-        button("Rename", 1724 + E, 42, 1864 + E, 102, false, true, new Runnable() { public void run() {
-            ask("Name", e.name, InputType.TYPE_CLASS_TEXT, new Answer() { public void got(String v) { if (!v.isEmpty()) e.name = v; } });
+        button("이름 변경", 1724 + E, 42, 1864 + E, 102, false, true, new Runnable() { public void run() {
+            ask("이름", e.name, InputType.TYPE_CLASS_TEXT, new Answer() { public void got(String v) { if (!v.isEmpty()) e.name = v; } });
         } });
         final boolean other = Plans.isElse(ctx, placeIdx);
         if (!other) {
             final boolean armed = deleteArmed == placeIdx;
-            button(armed ? "Tap to delete" : "Delete", armed ? 1488 + E : 1568 + E, 42, 1708 + E, 102, false, true, new Runnable() { public void run() {
+            button(armed ? "다시 눌러 삭제" : "삭제", armed ? 1488 + E : 1568 + E, 42, 1708 + E, 102, false, true, new Runnable() { public void run() {
                 if (deleteArmed != placeIdx) { deleteArmed = placeIdx; return; }
                 deleteArmed = -1;
                 Plans.delete(ctx, placeIdx);
@@ -2477,36 +2477,36 @@ final class DashView extends View {
             } });
         }
 
-        label("Charge limits", 616, 142);
+        label("충전 한도", 616, 142);
         text("AC", 616, 196, 28, DIM, regular, Paint.Align.LEFT);
         stepper(770, 188, e.acLimit + "%", 80, new Runnable() { public void run() { e.acLimit = clamp(e.acLimit - 1, 50, 100); } },
             new Runnable() { public void run() { e.acLimit = clamp(e.acLimit + 1, 50, 100); } });
         text("DC", 900, 196, 28, DIM, regular, Paint.Align.LEFT);
         stepper(1064, 188, e.dcLimit + "%", 80, new Runnable() { public void run() { e.dcLimit = clamp(e.dcLimit - 1, 50, 100); } },
             new Runnable() { public void run() { e.dcLimit = clamp(e.dcLimit + 1, 50, 100); } });
-        label("AC charging current", 1250 + E, 142);
+        label("AC 충전 전류", 1250 + E, 142);
         for (int i = 0; i < 3; i++) {
             final int k = i;
             chip(ChargePlan.CURRENT[i], 1250 + E + i * 208, 158, 1250 + E + i * 208 + 196, 220, e.current == i, new Runnable() { public void run() { e.current = k; } });
         }
 
         // the rest as one line each; a tap opens its sheet
-        openRow(616, 1864 + E, 246, "Off-peak hours", offPeakLine(e, car), "", e.weekday != null, new Runnable() { public void run() { placeSheet = 1; } });
-        openRow(616, 1864 + E, 366, "Departures", departuresLine(e, car), "", e.deps[0].set, new Runnable() { public void run() { placeSheet = 2; } });
+        openRow(616, 1864 + E, 246, "경부하 시간", offPeakLine(e, car), "", e.weekday != null, new Runnable() { public void run() { placeSheet = 1; } });
+        openRow(616, 1864 + E, 366, "출발 시간", departuresLine(e, car), "", e.deps[0].set, new Runnable() { public void run() { placeSheet = 2; } });
         // this place's charging cost (sessions logged while the car is at its spot)
-        openRow(616, 1864 + E, 486, "Cost", other ? "Your AC and DC rates (Settings)" : costSummary(e), "", !other && (e.tou.on || !Float.isNaN(e.rate)),
+        openRow(616, 1864 + E, 486, "요금", other ? "설정에서 완속·급속 충전 요금을 입력하세요" : costSummary(e), "", !other && (e.tou.on || !Float.isNaN(e.rate)),
             other ? null : new Runnable() { public void run() { costEdit = true; touIdx = 0; } });
 
-        button("Back", 616, 622, 776, 686, false, true, new Runnable() { public void run() { editing = false; deleteArmed = -1; costEdit = false; placeSheet = 0; } });
+        button("뒤로", 616, 622, 776, 686, false, true, new Runnable() { public void run() { editing = false; deleteArmed = -1; costEdit = false; placeSheet = 0; } });
         final boolean changed = !e.encode().equals(Plans.place(ctx, placeIdx).encode());
-        if (changed) text("Not saved yet", 1416 + E, 663, 26, AMBER, regular, Paint.Align.RIGHT);
-        button("Save", 1440 + E, 622, 1640 + E, 686, false, changed, new Runnable() { public void run() { Plans.savePlace(getContext(), placeIdx, e); } });
-        button("Send to car", 1660 + E, 622, 1864 + E, 686, true, true, new Runnable() { public void run() { Plans.savePlace(getContext(), placeIdx, e); open(car, e); } });
+        if (changed) text("아직 저장되지 않았습니다.", 1416 + E, 663, 26, AMBER, regular, Paint.Align.RIGHT);
+        button("저장", 1440 + E, 622, 1640 + E, 686, false, changed, new Runnable() { public void run() { Plans.savePlace(getContext(), placeIdx, e); } });
+        button("차량에 적용", 1660 + E, 622, 1864 + E, 686, true, true, new Runnable() { public void run() { Plans.savePlace(getContext(), placeIdx, e); open(car, e); } });
     }
 
     /** a place's off-peak hours in a line: "11:00 PM – 7:00 AM every day · Off-peak only" */
     private static String offPeakLine(ChargePlan e, ChargePlan car) {
-        if (e.weekday == null) return "Left as the car has them" + (car.weekday == null ? "" : ": " + windows(car).replace("Weekdays", "weekdays"));
+        if (e.weekday == null) return "차량의 기존 설정 유지" + (car.weekday == null ? "" : ": " + windows(car).replace("평일", "weekdays"));
         return windows(e) + (ChargePlan.modeOn(e.offPeakMode) ? " · " + ChargePlan.modeName(e.offPeakMode) : "");
     }
 
@@ -2516,13 +2516,13 @@ final class DashView extends View {
     }
 
     private static String departuresLine(ChargePlan e, ChargePlan car) {
-        if (!e.deps[0].set) return "Left as the car has them" + (car.hasDepartures() ? ": " + departures(car) : "");
+        if (!e.deps[0].set) return "차량의 기존 설정 유지" + (car.hasDepartures() ? ": " + departures(car) : "");
         return departures(e);
     }
 
     private static String departures(ChargePlan x) {
         ChargePlan.Departure a = x.deps[0], b = x.deps[1];
-        return !a.on && !b.on ? "none on" : a.on && b.on ? Changes.dep(a) + ", and " + Changes.dep(b) : Changes.dep(a.on ? a : b);
+        return !a.on && !b.on ? "꺼짐" : a.on && b.on ? Changes.dep(a) + ", and " + Changes.dep(b) : Changes.dep(a.on ? a : b);
     }
 
     /** a sheet over the page: the page dimmed and not tappable, the sheet's card on top */
@@ -2542,8 +2542,8 @@ final class DashView extends View {
         Runnable done = new Runnable() { public void run() { placeSheet = 0; } };
         if (placeSheet == 1) {
             sheet(420, 90, 1500, 630);
-            text("Off-peak hours at " + fit(e.name, 24), 460, 154, 32, TEXT, light, Paint.Align.LEFT);
-            text("Set them here", 460, 222, 28, TEXT, regular, Paint.Align.LEFT);
+            text("경부하 시간대 · " + fit(e.name, 24), 460, 154, 32, TEXT, light, Paint.Align.LEFT);
+            text("여기에서 설정하세요.", 460, 222, 28, TEXT, regular, Paint.Align.LEFT);
             toggle(1404, 198, e.weekday != null, new Runnable() { public void run() {
                 if (e.weekday != null) { e.weekday = null; e.weekend = null; e.offPeakMode = -1; }
                 else {
@@ -2553,34 +2553,34 @@ final class DashView extends View {
             } });
             p.setColor(0xFF1E2731); thin(460, 252, 1460, 253);
             if (e.weekday == null) {
-                wrap("Off: " + offPeakLine(e, car).replace("Left as the car has them", "the car keeps its own hours") + ".", 460, 310, 960, 26, DIM);
+                wrap("Off: " + offPeakLine(e, car).replace("차량의 기존 설정 유지", "the car keeps its own hours") + ".", 460, 310, 960, 26, DIM);
             } else {
                 for (int k = 0; k < 2; k++) {
                     final int[] w = k == 0 ? e.weekday : e.weekend;
                     float y = 308 + k * 72;
-                    text(k == 0 ? "Weekdays" : "Weekends", 460, y + 8, 28, DIM, regular, Paint.Align.LEFT);
+                    text(k == 0 ? "평일" : "주말", 460, y + 8, 28, DIM, regular, Paint.Align.LEFT);
                     stepper(760, y, ChargePlan.clock(w[0]), 130, new Runnable() { public void run() { w[0] = addMin(w[0], -30); } },
                         new Runnable() { public void run() { w[0] = addMin(w[0], 30); } });
-                    text("to", 930, y + 8, 26, DIM, regular, Paint.Align.CENTER);
+                    text("종료", 930, y + 8, 26, DIM, regular, Paint.Align.CENTER);
                     stepper(1100, y, ChargePlan.clock(w[1]), 130, new Runnable() { public void run() { w[1] = addMin(w[1], -30); } },
                         new Runnable() { public void run() { w[1] = addMin(w[1], 30); } });
                 }
                 // the option, only between the two values the car's own app uses while off-peak is on
                 if (ChargePlan.modeOn(car.offPeakMode)) {
                     final int now = ChargePlan.modeOn(e.offPeakMode) ? e.offPeakMode : car.offPeakMode;
-                    text("Option", 460, 472, 28, DIM, regular, Paint.Align.LEFT);
+                    text("옵션", 460, 472, 28, DIM, regular, Paint.Align.LEFT);
                     chip("Prioritize off-peak", 675, 434, 915, 494, now == ChargePlan.MODE_PRIORITY, new Runnable() { public void run() { e.offPeakMode = ChargePlan.MODE_PRIORITY; } });
                     chip("Off-peak only", 930, 434, 1170, 494, now == ChargePlan.MODE_ONLY, new Runnable() { public void run() { e.offPeakMode = ChargePlan.MODE_ONLY; } });
                 } else if (car.offPeakMode >= 0) {
-                    text("Off-peak charging is off in the car, so it won't use these hours until you switch it on there.", 460, 472, 26, AMBER, regular, Paint.Align.LEFT);
+                    text("차량에서 경부하 충전이 꺼져 있습니다. 차량 설정에서 켜야 이 시간대가 적용됩니다.", 460, 472, 26, AMBER, regular, Paint.Align.LEFT);
                 }
             }
-            button("Done", 1300, 546, 1460, 610, true, true, done);
+            button("완료", 1300, 546, 1460, 610, true, true, done);
             return;
         }
         sheet(420, 50, 1500, 670);
-        text("Departures at " + fit(e.name, 24), 460, 114, 32, TEXT, light, Paint.Align.LEFT);
-        text("Set them here", 460, 180, 28, TEXT, regular, Paint.Align.LEFT);
+        text("출발 시간 · " + fit(e.name, 24), 460, 114, 32, TEXT, light, Paint.Align.LEFT);
+        text("여기에서 설정하세요.", 460, 180, 28, TEXT, regular, Paint.Align.LEFT);
         final boolean depSet = e.deps[0].set;
         toggle(1404, 156, depSet, new Runnable() { public void run() {
             for (int k = 0; k < 2; k++) {
@@ -2594,14 +2594,14 @@ final class DashView extends View {
         } });
         p.setColor(0xFF1E2731); thin(460, 210, 1460, 211);
         if (!depSet) {
-            wrap("Off: " + departuresLine(e, car).replace("Left as the car has them", "the car keeps its own departures") + ".", 460, 268, 960, 26, DIM);
+            wrap("Off: " + departuresLine(e, car).replace("차량의 기존 설정 유지", "the car keeps its own departures") + ".", 460, 268, 960, 26, DIM);
         } else {
             for (int k = 0; k < 2; k++) {
                 final ChargePlan.Departure d = e.deps[k];
                 float y = 262 + k * 180;
                 toggle(484, y - 16, d.on, new Runnable() { public void run() { d.on = !d.on; } });
                 if (!d.on) {   // its choices only while it's on
-                    text("Departure " + (k + 1) + " off", 548, y + 7, 28, DIM, regular, Paint.Align.LEFT);
+                    text("출발 시간 " + (k + 1) + " off", 548, y + 7, 28, DIM, regular, Paint.Align.LEFT);
                     continue;
                 }
                 stepper(680, y, ChargePlan.clock(d.minutes), 120, new Runnable() { public void run() { d.minutes = addMin(d.minutes, -10); } },
@@ -2611,7 +2611,7 @@ final class DashView extends View {
                     chip(ChargePlan.DAYS[i].substring(0, 2), 860 + i * 86, y - 30, 860 + i * 86 + 78, y + 30, d.days[i], new Runnable() { public void run() { d.days[day] = !d.days[day]; } });
                 }
                 float y2 = y + 76;
-                chip("Climate", 548, y2 - 30, 698, y2 + 30, d.climate, new Runnable() { public void run() { d.climate = !d.climate; } });
+                chip("공조", 548, y2 - 30, 698, y2 + 30, d.climate, new Runnable() { public void run() { d.climate = !d.climate; } });
                 chip("Defrost", 712, y2 - 30, 862, y2 + 30, d.defrost, new Runnable() { public void run() { d.defrost = !d.defrost; } });
                 // the climate temperature, while climate is on (the car's own when never set)
                 if (d.climate) stepper(1010, y2, ChargePlan.temp(d.temp, f), 90, new Runnable() { public void run() { d.temp = stepTemp(d.temp, -1); } },
@@ -2619,18 +2619,18 @@ final class DashView extends View {
                 if (k == 0) { p.setColor(0xFF1E2731); thin(460, y + 124, 1460, y + 125); }
             }
         }
-        button("Done", 1290, 588, 1460, 652, true, true, done);
+        button("완료", 1290, 588, 1460, 652, true, true, done);
     }
 
-    /** the cost button's text: "Your AC/DC rates", "$0.14/kWh", "$0.14/kWh · free 9 AM–5 PM" */
+    /** the cost button's text: "완속/급속 요금", "$0.14/kWh", "$0.14/kWh · free 9 AM–5 PM" */
     /** short time-of-use mark for a place's card */
     private static String touTag(ChargePlan pl) {
-        return !pl.tou.on ? "" : !pl.tou.more.isEmpty() ? " · " + (pl.tou.more.size() + 2) + " rates" : pl.tou.rate <= 0 ? " · free hrs" : " · " + rateText(pl.tou.rate) + " hrs";
+        return !pl.tou.on ? "" : !pl.tou.more.isEmpty() ? " · " + (pl.tou.more.size() + 2) + "개 요금" : pl.tou.rate <= 0 ? " · 무료 시간" : " · " + rateText(pl.tou.rate) + " 시간";
     }
 
     private static String costSummary(ChargePlan e) {
-        String base = Float.isNaN(e.rate) ? "Your AC/DC rates" : e.rate <= 0 ? "Free" : rateText(e.rate);
-        return e.tou.on ? (Float.isNaN(e.rate) ? "Usual rates" : base) + " · " + (e.tou.more.isEmpty() ? e.tou.text() : e.tou.more.size() + 1 + " times with other rates") : base;
+        String base = Float.isNaN(e.rate) ? "완속/급속 요금" : e.rate <= 0 ? "무료" : rateText(e.rate);
+        return e.tou.on ? (Float.isNaN(e.rate) ? "기본 요금" : base) + " · " + (e.tou.more.isEmpty() ? e.tou.text() : e.tou.more.size() + 1 + "개 시간대별 요금") : base;
     }
 
     /**
@@ -2646,15 +2646,15 @@ final class DashView extends View {
         hit(-E / 2, 0, lw - E / 2, H, null);
         r.set(420, 24, 1500, 696); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(420, 24, 1500, 696);
-        text("Cost at " + e.name, 460, 92, 32, TEXT, light, Paint.Align.LEFT);
+        text("충전 요금 · " + e.name, 460, 92, 32, TEXT, light, Paint.Align.LEFT);
 
-        label("Rate", 460, 160);
-        text("Per kWh, most of the time", 460, 200, 26, DIM, regular, Paint.Align.LEFT);
-        String base = Float.isNaN(e.rate) ? "Your AC/DC rates" : e.rate <= 0 ? "Free" : rateText(e.rate);
+        label("요금", 460, 160);
+        text("대부분 시간대의 kWh당 요금", 460, 200, 26, DIM, regular, Paint.Align.LEFT);
+        String base = Float.isNaN(e.rate) ? "완속/급속 요금" : e.rate <= 0 ? "무료" : rateText(e.rate);
         button(base, 1140, 166, 1460, 228, false, true, new Runnable() { public void run() {
             // never an empty box: the head unit's number keys only had a decimal point with one already there (#54)
-            final String was = Float.isNaN(e.rate) ? num(prefs().getFloat("homeRate", 0.17f)) : num(e.rate);
-            ask("Rate, $ per kWh (0.14, or 14 for 14 cents; 0 = free; empty = your AC/DC rates)", was,
+            final String was = Float.isNaN(e.rate) ? "0" : num(e.rate);
+            ask("kWh당 요금(원, 예: 350; 0은 무료, 비우면 기본 요금 사용)", was,
                 InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, new Answer() { public void got(String v) {
                     v = v.trim();
                     if (v.isEmpty()) { e.rate = Float.NaN; return; }
@@ -2665,7 +2665,7 @@ final class DashView extends View {
         } });
 
         p.setColor(0xFF1E2731); thin(460, 244, 1460, 245);
-        label("Other rates at certain hours", 460, 288);
+        label("특정 시간대의 다른 요금", 460, 288);
         if (!all.on) text("e.g. free while solar covers it, a cheaper night rate, or your plan's peak hours", 460, 322, 24, GREY, regular, Paint.Align.LEFT);
         toggle(1404, 262, all.on, new Runnable() { public void run() { all.on = !all.on; } });
         if (all.on) {
@@ -2679,34 +2679,34 @@ final class DashView extends View {
             if (n < TimeOfUse.MAX) chip("+ Add", 460 + n * cw, 310, 460 + n * cw + 96, 366, false, new Runnable() { public void run() {
                 if (all.add() != null) touIdx = all.more.size();
             } });
-            text("From", 460, 416, 26, DIM, regular, Paint.Align.LEFT);
+            text("시작", 460, 416, 26, DIM, regular, Paint.Align.LEFT);
             stepper(660, 408, ChargePlan.clock(t.start), 130, new Runnable() { public void run() { t.start = addMin(t.start, -30); } },
                 new Runnable() { public void run() { t.start = addMin(t.start, 30); } });
-            text("to", 830, 416, 26, DIM, regular, Paint.Align.CENTER);
+            text("종료", 830, 416, 26, DIM, regular, Paint.Align.CENTER);
             stepper(1000, 408, ChargePlan.clock(t.end), 130, new Runnable() { public void run() { t.end = addMin(t.end, -30); } },
                 new Runnable() { public void run() { t.end = addMin(t.end, 30); } });
             for (int i = 0; i < 7; i++) {
                 final int d = i;
                 chip(ChargePlan.DAYS[i].substring(0, 2), 460 + i * 86, 450, 460 + i * 86 + 78, 508, t.days[i], new Runnable() { public void run() { t.days[d] = !t.days[d]; } });
             }
-            text("Rate in these hours", 460, 558, 26, DIM, regular, Paint.Align.LEFT);
-            chip("Free", 900, 520, 1020, 580, t.rate <= 0, new Runnable() { public void run() { t.rate = 0; } });
-            button(t.rate <= 0 ? "Other rate…" : rateText(t.rate), 1036, 520, 1300, 580, false, true, new Runnable() { public void run() {
-                ask("Rate in these hours, $ per kWh (0.14, or 14 for 14 cents; 0 = free)", t.rate <= 0 ? "0.00" : num(t.rate),
+            text("이 시간대 요금", 460, 558, 26, DIM, regular, Paint.Align.LEFT);
+            chip("무료", 900, 520, 1020, 580, t.rate <= 0, new Runnable() { public void run() { t.rate = 0; } });
+            button(t.rate <= 0 ? "다른 요금…" : rateText(t.rate), 1036, 520, 1300, 580, false, true, new Runnable() { public void run() {
+                ask("이 시간대의 kWh당 요금(원, 0은 무료)", t.rate <= 0 ? "0" : num(t.rate),
                     InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, new Answer() { public void got(String v) {
                         float r2 = TimeOfUse.typedRate(v);
                         if (!Float.isNaN(r2)) t.rate = r2;
                     } });
             } });
-            if (n > 1) button("Remove", 1316, 520, 1460, 580, false, true, new Runnable() { public void run() { all.remove(touIdx); touIdx = Math.max(0, touIdx - 1); } });
-            text("Same times: all day", 1460, 416, 24, GREY, regular, Paint.Align.RIGHT);
+            if (n > 1) button("삭제", 1316, 520, 1460, 580, false, true, new Runnable() { public void run() { all.remove(touIdx); touIdx = Math.max(0, touIdx - 1); } });
+            text("동일 시간 · 하루 종일", 1460, 416, 24, GREY, regular, Paint.Align.RIGHT);
         }
         boolean spot = com.nemesis.kilowatch.core.Geofence.hasSpot(e);
         wrap(spot ? "Sessions here are priced by when the energy went in, so a charge that runs into other hours is split."
                 + (all.on && !all.more.isEmpty() ? " Where two of these overlap, the first counts." : "")
                 : "Used once this place has a spot: that's how Kilowatch knows the car is here.",
             460, 622, 800, 24, spot ? GREY : AMBER);
-        button("Done", 1290, 598, 1460, 662, true, true, new Runnable() { public void run() { costEdit = false; } });
+        button("완료", 1290, 598, 1460, 662, true, true, new Runnable() { public void run() { costEdit = false; } });
     }
 
     /** a quick preset's sheet: its name, limits and current; saved here, sent from the card */
@@ -2719,11 +2719,11 @@ final class DashView extends View {
         r.set(460, 90, 1460, 630); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(460, 90, 1460, 630);
         text(fit(e.name, 28), 500, 154, 32, TEXT, light, Paint.Align.LEFT);
-        button("Rename", 1270, 112, 1420, 172, false, true, new Runnable() { public void run() {
-            ask("Preset name", e.name, InputType.TYPE_CLASS_TEXT, new Answer() { public void got(String v) { if (!v.isEmpty()) e.name = v; } });
+        button("이름 변경", 1270, 112, 1420, 172, false, true, new Runnable() { public void run() {
+            ask("프리셋 이름", e.name, InputType.TYPE_CLASS_TEXT, new Answer() { public void got(String v) { if (!v.isEmpty()) e.name = v; } });
         } });
 
-        label("Charge limits", 500, 222);
+        label("충전 한도", 500, 222);
         text("AC", 500, 276, 28, DIM, regular, Paint.Align.LEFT);
         stepper(660, 268, e.acLimit + "%", 80, new Runnable() { public void run() { e.acLimit = clamp(e.acLimit - 1, 50, 100); } },
             new Runnable() { public void run() { e.acLimit = clamp(e.acLimit + 1, 50, 100); } });
@@ -2731,21 +2731,21 @@ final class DashView extends View {
         stepper(980, 268, e.dcLimit + "%", 80, new Runnable() { public void run() { e.dcLimit = clamp(e.dcLimit - 1, 50, 100); } },
             new Runnable() { public void run() { e.dcLimit = clamp(e.dcLimit + 1, 50, 100); } });
 
-        label("AC charging current", 500, 352);
+        label("AC 충전 전류", 500, 352);
         for (int k = 0; k < 3; k++) {
             final int v = k;
             chip(ChargePlan.CURRENT[k], 500 + k * 208, 368, 500 + k * 208 + 196, 430, e.current == v, new Runnable() { public void run() { e.current = v; } });
         }
-        text("Off-peak hours and departures stay as they are.", 500, 480, 24, GREY, regular, Paint.Align.LEFT);
+        text("경부하 시간과 출발 시간은 기존 설정을 유지합니다.", 500, 480, 24, GREY, regular, Paint.Align.LEFT);
 
         ChargePlan d = Plans.defaultPreset(i);
         final boolean asCame = d.name.equals(e.name) && d.acLimit == e.acLimit && d.dcLimit == e.dcLimit && d.current == e.current;
-        button("Reset", 500, 542, 670, 606, false, !asCame, new Runnable() { public void run() {
+        button("초기화", 500, 542, 670, 606, false, !asCame, new Runnable() { public void run() {
             ChargePlan d2 = Plans.defaultPreset(i);
             e.name = d2.name; e.acLimit = d2.acLimit; e.dcLimit = d2.dcLimit; e.current = d2.current;
         } });
-        button("Cancel", 1056, 542, 1232, 606, false, true, new Runnable() { public void run() { presetIdx = -1; } });
-        button("Save", 1248, 542, 1420, 606, true, true, new Runnable() { public void run() {
+        button("취소", 1056, 542, 1232, 606, false, true, new Runnable() { public void run() { presetIdx = -1; } });
+        button("저장", 1248, 542, 1420, 606, true, true, new Runnable() { public void run() {
             if (asCame) Plans.resetPreset(ctx, i); else Plans.savePreset(ctx, i, e);
             presetIdx = -1;
         } });
@@ -2766,9 +2766,9 @@ final class DashView extends View {
         p.clearShadowLayer();
         p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(300, 40, 1620, 680);
-        button("Done", 1410, 598, 1580, 662, true, true, new Runnable() { public void run() { tonightOpen = false; } });
+        button("완료", 1410, 598, 1580, 662, true, true, new Runnable() { public void run() { tonightOpen = false; } });
         if (t == null) {
-            text("Tonight", 340, 100, 32, TEXT, light, Paint.Align.LEFT);
+            text("오늘 밤", 340, 100, 32, TEXT, light, Paint.Align.LEFT);
             wrap("Nothing planned: the car charges as usual. " + SmartCharge.status, 340, 160, 1200, 26, DIM);
             return;
         }
@@ -2778,13 +2778,13 @@ final class DashView extends View {
 
         // heading, then the differences as figures on the right
         smartMark(370, 108, 64, true);
-        text("Tonight" + (t.where.isEmpty() ? "" : " at " + t.where), 418, 100, 32, TEXT, light, Paint.Align.LEFT);
-        text((t.departure > 0 ? "You usually leave at " + Format.clock(t.departure) : t.kwGuess ? "Charging speed not learned yet" : String.format(java.util.Locale.US, "Charges at about %.1f kW", t.kw)),
+        text("오늘 밤" + (t.where.isEmpty() ? "" : " · " + t.where), 418, 100, 32, TEXT, light, Paint.Align.LEFT);
+        text((t.departure > 0 ? "You usually leave at " + Format.clock(t.departure) : t.kwGuess ? "충전 속도를 아직 학습하지 못했습니다." : String.format(java.util.Locale.US, "약 %.1f kW로 충전합니다.", t.kw)),
             418, 132, 24, DIM, regular, Paint.Align.LEFT);
         float tr = 1580;
         if (t.warm && t.departure > 0)
-            tr = tile(tr, ChargePlan.tempOk(t.warmTemp) ? ChargePlan.temp(t.warmTemp, f) : "On", t.defrost ? "warm-up, defrost" : "warm-up", AMBER);
-        tr = tile(tr, t.start < 0 ? "None" : t.target + "%", t.start < 0 ? "charge tonight" : t.target < t.limit ? "tonight's limit (" + t.limit + "%)" : "your limit", GREEN);
+            tr = tile(tr, ChargePlan.tempOk(t.warmTemp) ? ChargePlan.temp(t.warmTemp, f) : "켜짐", t.defrost ? "예열 · 성에 제거" : "예열", AMBER);
+        tr = tile(tr, t.start < 0 ? "None" : t.target + "%", t.start < 0 ? "오늘 밤 충전" : t.target < t.limit ? "오늘 밤 한도 (" + t.limit + "%)" : "설정 한도", GREEN);
         if (t.departure > 0 && full[0] - full[1] >= 10 * 60000L)
             tile(tr, com.nemesis.kilowatch.core.Tonight.span(full[0] - full[1]), "less waiting", CYAN);
 
@@ -2811,7 +2811,7 @@ final class DashView extends View {
             nights[n] = b2 - a > 60 ? (a + b2) / 2 : -1;
         }
         c.restoreToCount(save);
-        for (float mx : nights) if (mx > 0) { moon(mx, top1 - 16); text("night", mx + 14, top1 - 11, 24, GREY, regular, Paint.Align.LEFT); }
+        for (float mx : nights) if (mx > 0) { moon(mx, top1 - 16); text("야간", mx + 14, top1 - 11, 24, GREY, regular, Paint.Align.LEFT); }
         int step = t1 - t0 > 12 * 3600000L ? 3 : t1 - t0 > 6 * 3600000L ? 2 : 1;
         float leaveX = t.departure > 0 ? tx(t.departure, t0, t1, L, R) : -999;
         for (long h = com.nemesis.kilowatch.core.Tonight.firstHour(t0, tz); h <= t1; h += 3600000L) {
@@ -2827,19 +2827,19 @@ final class DashView extends View {
 
         // the two charts
         float lo = Math.max(0, (float) Math.floor((t.soc - 15) / 10f) * 10);
-        text("On its own", 340, top1 + 50, 28, TEXT, regular, Paint.Align.LEFT);
-        text(t.usualStart > t.at + 60000 ? "waits for off-peak" : "charges at plug-in", 340, top1 + 76, 24, GREY, regular, Paint.Align.LEFT);
+        text("기본 설정", 340, top1 + 50, 28, TEXT, regular, Paint.Align.LEFT);
+        text(t.usualStart > t.at + 60000 ? "경부하 시간까지 대기" : "케이블 연결 시 충전", 340, top1 + 76, 24, GREY, regular, Paint.Align.LEFT);
         levelChart(t0, t1, L, R, top1, LH, lo, t.at, t.usualStart, t.usualEnd, t.departure, t.soc, t.limit, AMBER,
-            "sits at " + t.limit + "%" + (full[0] > 0 ? " \u00b7 " + com.nemesis.kilowatch.core.Tonight.span(full[0]) : ""));
-        text("Smart charging", 340, top2 + 50, 28, CYAN, regular, Paint.Align.LEFT);
-        text(t.start < 0 ? "no charge tonight" : t.jit ? "charges just in time" : "charges for tomorrow",
+            "유지 잔량 " + t.limit + "%" + (full[0] > 0 ? " \u00b7 " + com.nemesis.kilowatch.core.Tonight.span(full[0]) : ""));
+        text("스마트 충전", 340, top2 + 50, 28, CYAN, regular, Paint.Align.LEFT);
+        text(t.start < 0 ? "오늘 밤 충전 안 함" : t.jit ? "필요한 시점에 맞춰 충전" : "내일을 위해 충전",
             340, top2 + 76, 24, GREY, regular, Paint.Align.LEFT);
         if (t.start < 0) {
             levelChart(t0, t1, L, R, top2, LH, lo, t.at, -1, -1, t.departure, t.soc, Level.whole(t.soc), BLUE,
                 "no charge needed \u00b7 " + Level.whole(t.soc) + "% covers tomorrow");
         } else {
             levelChart(t0, t1, L, R, top2, LH, lo, t.at, t.start, t.end, t.departure, t.soc, t.target, GREEN,
-                "ready at " + t.target + "%" + (full[1] > 0 ? " \u00b7 " + com.nemesis.kilowatch.core.Tonight.span(full[1]) : ""));
+                "충전 목표 " + t.target + "%" + (full[1] > 0 ? " \u00b7 " + com.nemesis.kilowatch.core.Tonight.span(full[1]) : ""));
         }
         // warming before leaving: a warm glow over the last half hour, with its temperature
         if (t.warm && t.departure > 0) {
@@ -2861,20 +2861,20 @@ final class DashView extends View {
             p.setColor(tint(CYAN, 0xAA));
             for (float y = top1; y < top2 + LH; y += 10) c.drawRect(x - 1, y, x + 1, y + 5, p);
             p.setColor(CYAN); c.drawCircle(x, top1 - 6, 4, p);
-            text("now", x, top1 - 16, 24, CYAN, medium, Paint.Align.CENTER);
+            text("현재", x, top1 - 16, 24, CYAN, medium, Paint.Align.CENTER);
         }
 
         // in words
         float y = 552;
         if (t.departure > 0) {
-            text("On its own the battery waits " + com.nemesis.kilowatch.core.Tonight.span(full[0]) + " at " + t.limit + "% before you leave; "
-                + (t.start < 0 ? "tonight it doesn't charge at all." : "with Smart charging, " + com.nemesis.kilowatch.core.Tonight.span(full[1]) + " at " + t.target + "%."),
+            text("배터리는 출발 전까지 " + com.nemesis.kilowatch.core.Tonight.span(full[0]) + " · " + t.limit + "% before you leave; "
+                + (t.start < 0 ? "오늘 밤에는 충전하지 않습니다." : "스마트 충전으로 " + com.nemesis.kilowatch.core.Tonight.span(full[1]) + " · " + t.target + "%."),
                 340, y, 24, TEXT, regular, Paint.Align.LEFT);
             y += 30;
         }
         StringBuilder b = new StringBuilder();
-        if (t.jit && t.start > 0) b.append("Charging about ").append(Format.clock(t.start)).append("\u2013").append(Format.clock(t.end)).append(". ");
-        b.append("Your own settings go back when you unplug.");
+        if (t.jit && t.start > 0) b.append("예상 충전 시간 ").append(Format.clock(t.start)).append("\u2013").append(Format.clock(t.end)).append(". ");
+        b.append("케이블을 분리하면 기존 설정으로 돌아갑니다.");
         if (t.kwGuess) b.append(String.format(java.util.Locale.US, " Times assume %.1f kW until %s's speed is learned.", t.kw, t.where));
         text(b.toString(), 340, y, 24, DIM, regular, Paint.Align.LEFT);
     }
@@ -3044,8 +3044,8 @@ final class DashView extends View {
         p.setTextSize(24);
         if (xd - xe > p.measureText(endText) + 20) text(endText, mid, yend, 24, TEXT, medium, Paint.Align.CENTER);
         else if (!charge) text(endText, (xa + xd) / 2, yend, 24, TEXT, medium, Paint.Align.CENTER);
-        if (charge && xe - xs > 120) text("charging", (xs + xe) / 2 + 14, yb - 12, 24, TEXT, regular, Paint.Align.CENTER);
-        if (charge && xs - xa > 110) text("waiting", (xa + xs) / 2, yw, 24, TEXT, regular, Paint.Align.CENTER);
+        if (charge && xe - xs > 120) text("충전 중", (xs + xe) / 2 + 14, yb - 12, 24, TEXT, regular, Paint.Align.CENTER);
+        if (charge && xs - xa > 110) text("대기 중", (xa + xs) / 2, yw, 24, TEXT, regular, Paint.Align.CENTER);
     }
 
     /** a filled stretch under a level line, lit along the top; eased: a charge's curve */
@@ -3079,7 +3079,7 @@ final class DashView extends View {
     /** the selected place's spot (geofence): saved from the car's position, with a radius */
     private void spot() {
         final ChargePlan e = edit;
-        label("Spot", 160, 518);
+        label("장소", 160, 518);
         if (Plans.isElse(getContext(), placeIdx)) {
             wrap("Sent automatically when you plug in away from your other places.", 160, 552, 370, 24, GREY);
             return;
@@ -3088,19 +3088,19 @@ final class DashView extends View {
         // a spot is saved while parked: a position up to 10 min old is still where the car is
         long age = Monitor.fixAge();
         final boolean fix = age < 600000;
-        String why = "ok".equals(Monitor.gps) || Monitor.gps.startsWith("waiting") ? "no GPS position yet" : Monitor.gps;
-        String line = has ? "Saved: sent when you arrive"
-            : fix ? age > 60000 ? "Not set · position " + age / 60000 + " min old" : "Not set: park here and save it"
+        String why = "ok".equals(Monitor.gps) || Monitor.gps.startsWith("대기 중") ? "GPS 위치 정보가 아직 없습니다." : Monitor.gps;
+        String line = has ? "저장됨: 도착하면 차량에 적용됩니다."
+            : fix ? age > 60000 ? "Not set · position " + age / 60000 + " min old" : "미설정: 여기에 주차한 뒤 위치를 저장하세요."
             : "Not set (" + why + ")";
         text(fitW(line, 372, 24), 160, 548, 24, has ? CYAN : fix ? GREY : AMBER, regular, Paint.Align.LEFT);
-        text("Radius", 160, 594, 24, DIM, regular, Paint.Align.LEFT);
+        text("반경", 160, 594, 24, DIM, regular, Paint.Align.LEFT);
         stepper(390, 586, e.radius + " m", 90, new Runnable() { public void run() { e.radius = clamp(e.radius - 50, 50, 1000); } },
             new Runnable() { public void run() { e.radius = clamp(e.radius + 50, 50, 1000); } });
-        button("Save this spot", 152, 626, 400, 686, false, fix, new Runnable() { public void run() {
+        button("현재 위치 저장", 152, 626, 400, 686, false, fix, new Runnable() { public void run() {
             e.lat = Monitor.lat; e.lon = Monitor.lon;
             Plans.savePlace(getContext(), placeIdx, e);
         } });
-        button("Clear", 412, 626, 536, 686, false, has, new Runnable() { public void run() {
+        button("지우기", 412, 626, 536, 686, false, has, new Runnable() { public void run() {
             e.lat = Double.NaN; e.lon = Double.NaN;
             Plans.savePlace(getContext(), placeIdx, e);
         } });
@@ -3156,7 +3156,7 @@ final class DashView extends View {
         }
         float[] t = m[5];
         text(Math.round(t[0]) + " of " + Math.round(t[1]) + " h above " + high + "%", 160, 652, 26, TEXT, regular, Paint.Align.LEFT);
-        text("plugged in, this month", 160, 680, 24, GREY, regular, Paint.Align.LEFT);
+        text("이번 달 충전 연결", 160, 680, 24, GREY, regular, Paint.Align.LEFT);
     }
 
     private void history() {
@@ -3168,13 +3168,13 @@ final class DashView extends View {
         if (h != null) for (Sessions.Session x : h) {
             cal.setTimeInMillis(x.end);
             if (cal.get(Calendar.MONTH) == month && cal.get(Calendar.YEAR) == year) {
-                kwh += x.kwh; cost += x.cost; if (!"dc".equals(x.kind)) home += x.kwh;
+                kwh += x.kwh; if ("KRW".equals(x.currency)) cost += x.cost; if (!"dc".equals(x.kind)) home += x.kwh;
                 free += x.freeKwh;
             }
         }
         Calendar today = Calendar.getInstance();   // the calendar month so far
         int dom = today.get(Calendar.DAY_OF_MONTH);
-        label("This month \u00b7 " + new java.text.SimpleDateFormat("MMM", java.util.Locale.US).format(today.getTime()) + " 1" + (dom > 1 ? "\u2013" + dom : ""), 160, 70);
+        label("This month \u00b7 " + new java.text.SimpleDateFormat("M", java.util.Locale.KOREA).format(today.getTime()) + "월 1" + (dom > 1 ? "\u2013" + dom : ""), 160, 70);
         float w = text(Format.num(kwh, 1), 160, 170, 72, TEXT, light, Paint.Align.LEFT);
         text("kWh", 160 + w + 8, 170, 32, DIM, regular, Paint.Align.LEFT);
         text(Format.money(cost), 160, 246, 56, TEXT, light, Paint.Align.LEFT);
@@ -3202,14 +3202,14 @@ final class DashView extends View {
             }
             float[][] e = eff ? Sessions.monthly(h, capKwh(), lastMonth - 5, 6, java.util.TimeZone.getDefault()) : null;
             chip("kWh", 160, 394, 304, 450, !eff && !care, new Runnable() { public void run() { chart = 0; } });
-            if (ls != null) chip(ls.miles ? "mi/kWh" : "kWh/100", 312, 394, 456, 450, eff, new Runnable() { public void run() { chart = 1; } });
+            if (ls != null) chip("km/kWh", 312, 394, 456, 450, eff, new Runnable() { public void run() { chart = 1; } });
             chip("Care", 464, 394, 608, 450, care, new Runnable() { public void run() { chart = 2; } });
             if (care) careChart(h, names, lastMonth);
             else {
             float[] v = new float[6];
             float max = 0;
             for (int i = 0; i < 6; i++) {
-                if (eff) v[i] = e[i][1] > 0 ? (ls.miles ? e[i][0] / 1.609344f / e[i][1] : e[i][1] / e[i][0] * 100) : 0;
+                if (eff) v[i] = e[i][1] > 0 ? (e[i][0] / e[i][1]) : 0;
                 else v[i] = m[i];
                 max = Math.max(max, v[i]);
             }
@@ -3220,7 +3220,7 @@ final class DashView extends View {
             // efficiency: each month in the colour of how it compares with all six
             float ek = 0, ew = 0;
             if (eff) for (float[] q : e) { ek += q[0]; ew += q[1]; }
-            float avg = ew <= 0 || ek <= 0 ? 0 : ls.miles ? ek / 1.609344f / ew : ew / ek * 100;
+            float avg = ew <= 0 || ek <= 0 ? 0 : ek / ew;
             boolean any = false;
             for (int i = 0; i < 6; i++) {
                 float x = 170 + i * 74, top = 566 - (eff ? 16 + 68 * (v[i] - lo) / Math.max(0.01f, max - lo) : 100 * v[i] / max);
@@ -3243,18 +3243,18 @@ final class DashView extends View {
         }
 
         card(664, 24, 1896 + E, 696);
-        chip("Charges", 700, 40, 846, 102, !showDrives, new Runnable() { public void run() { showDrives = false; } });
-        chip("Drives", 858, 40, 994, 102, showDrives && !showTrips, new Runnable() { public void run() { showDrives = true; showTrips = false; drivesFrom = 0; } });
-        chip("Trips", 1006, 40, 1130, 102, showDrives && showTrips, new Runnable() { public void run() { showDrives = showTrips = true; } });
+        chip("충전", 700, 40, 846, 102, !showDrives, new Runnable() { public void run() { showDrives = false; } });
+        chip("주행", 858, 40, 994, 102, showDrives && !showTrips, new Runnable() { public void run() { showDrives = true; showTrips = false; drivesFrom = 0; } });
+        chip("경로", 1006, 40, 1130, 102, showDrives && showTrips, new Runnable() { public void run() { showDrives = showTrips = true; } });
         if (showDrives) { if (showTrips) trips(); else drives(); return; }
         if (h == null || h.isEmpty()) {
-            text("None yet: sessions show here once the car has charged.", 700, 150, 26, DIM, regular, Paint.Align.LEFT);
+            text("아직 기록이 없습니다. 차량 충전 후 충전 내역이 여기에 표시됩니다.", 700, 150, 26, DIM, regular, Paint.Align.LEFT);
             return;
         }
         final int all = h.size();
         if (all > LIST_ROWS) {
-            button("Newer", 1572 + E, 40, 1706 + E, 102, false, chargesFrom > 0, new Runnable() { public void run() { chargesFrom = Math.max(0, chargesFrom - LIST_ROWS); } });
-            button("Older", 1722 + E, 40, 1856 + E, 102, false, chargesFrom + LIST_ROWS < all, new Runnable() { public void run() { if (chargesFrom + LIST_ROWS < all) chargesFrom += LIST_ROWS; } });
+            button("이전", 1572 + E, 40, 1706 + E, 102, false, chargesFrom > 0, new Runnable() { public void run() { chargesFrom = Math.max(0, chargesFrom - LIST_ROWS); } });
+            button("다음", 1722 + E, 40, 1856 + E, 102, false, chargesFrom + LIST_ROWS < all, new Runnable() { public void run() { if (chargesFrom + LIST_ROWS < all) chargesFrom += LIST_ROWS; } });
         }
         float y = 150;
         for (int i = h.size() - 1 - chargesFrom, n = 0; i >= 0 && n < LIST_ROWS; i--, n++, y += 68) {
@@ -3273,7 +3273,7 @@ final class DashView extends View {
             String each = x.kwh > 0.05f ? perKwh(x) : "";
             float ew = text(each, 1730 + E * 3 / 4, y, 26, tone(pc), regular, Paint.Align.RIGHT);
             if (pc != UNKNOWN && Math.abs(pc) >= 8) mark(1730 + E * 3 / 4 - ew - 22, y - 9, pc);
-            text(Format.money(x.cost), 1856 + E, y, 26, TEXT, regular, Paint.Align.RIGHT);
+            text(sessionMoney(x), 1856 + E, y, 26, TEXT, regular, Paint.Align.RIGHT);
             p.setColor(0xFF1E2731); thin(700, y + 25, 1856 + E, y + 26);
             hit(700, y - 42, 1856 + E, y + 25, new Runnable() { public void run() { session = x; } });
         }
@@ -3282,7 +3282,7 @@ final class DashView extends View {
     // ------------------------------------------------------------ the drive log (core/Drives)
 
     /** a month's efficiency against the average, as more or less energy used */
-    private static int monthTone(Snapshot s, float v, float avg) { return Math.round((s.miles ? avg / v : v / avg) * 100 - 100); }
+    private static int monthTone(Snapshot s, float v, float avg) { return Math.round((v / avg) * 100 - 100); }
 
     boolean showDrives;                                  // History lists drives, not charges
     boolean showTrips;                                   // ... or the regular trips among them (core/Trips)
@@ -3306,15 +3306,15 @@ final class DashView extends View {
         return null;
     }
 
-    private static String over(int pc) { return Math.abs(pc) < 8 ? "about usual" : Math.abs(pc) + "% " + (pc > 0 ? "more" : "less"); }
+    private static String over(int pc) { return Math.abs(pc) < 8 ? "평소와 비슷함" : Math.abs(pc) + "% " + (pc > 0 ? "more" : "less"); }
 
     /** History > Trips: the regular ones, with what they usually take and how the last one went */
     private void trips() {
         Snapshot s = Monitor.latest;
         List<Trips.Route> l = routes();
         if (l.isEmpty() || s == null) {
-            wrap(prefs().getBoolean("driveLog", true) ? "None yet. A trip shows here after " + Trips.MIN + " drives between the same two of your places, each with its spot saved."
-                : "The drive log is off (Settings > Help and privacy).", 700, 150, 1100 + E, 26, DIM);
+            wrap(prefs().getBoolean("driveLog", true) ? "아직 기록이 없습니다. 같은 장소 사이를 " + Trips.MIN + " drives between the same two of your places, each with its spot saved."
+                : "주행 기록이 꺼져 있습니다 (설정 > 도움말 및 개인정보).", 700, 150, 1100 + E, 26, DIM);
             return;
         }
         float y = 156;
@@ -3323,13 +3323,13 @@ final class DashView extends View {
             com.nemesis.kilowatch.core.Drives.Drive d = t.last();
             float[] u = Trips.usual(t, d);
             text(fitW(t.from + " \u2192 " + t.to, 420 + E / 3, 30), 700, y, 30, TEXT, regular, Paint.Align.LEFT);
-            text(t.runs.size() + " drives \u00b7 " + Format.num(s.miles ? t.km / 1.609344f : t.km, 1) + " " + Format.unit(s), 700, y + 32, 24, DIM, regular, Paint.Align.LEFT);
+            text(t.runs.size() + " drives \u00b7 " + Format.num(t.km, 1) + " " + Format.unit(s), 700, y + 32, 24, DIM, regular, Paint.Align.LEFT);
             text(Format.num(t.kwh(), 1) + " kWh", 1290 + E / 3, y, 30, TEXT, regular, Paint.Align.RIGHT);
             text(Format.efficiency(s, t.usual[0], t.usual[0] * t.kwh() / t.km), 1290 + E / 3, y + 32, 24, DIM, regular, Paint.Align.RIGHT);
             splitBar(new float[] { t.usual[1], t.usual[2], t.usual[3], t.usual[4], t.usual[5] }, 1340 + E / 2, 1540 + E / 2, y - 12, y + 4);
             if (u != null) {
                 int pc = Trips.more(u, d);
-                float lw = text("Last: " + over(pc), 1856 + E, y, 26, tone(pc), regular, Paint.Align.RIGHT);
+                float lw = text("최근: " + over(pc), 1856 + E, y, 26, tone(pc), regular, Paint.Align.RIGHT);
                 if (Math.abs(pc) >= 8) mark(1856 + E - lw - 28, y - 9, pc);
                 text(Format.day(d.start), 1856 + E, y + 32, 24, DIM, regular, Paint.Align.RIGHT);
             }
@@ -3342,30 +3342,30 @@ final class DashView extends View {
     private void trip(Trips.Route t) {
         Snapshot s = Monitor.latest;
         if (s == null) { waiting(); return; }
-        float u = s.miles ? 1.609344f : 1;
+        float u = 1;
         final Drives.Drive last = t.last();
         float[] us = Trips.usual(t, last);
         int pc = us == null ? UNKNOWN : Trips.more(us, last);
         card(128, 24, 640, 696);
-        label(t.runs.size() + " drives" + (t.detours > 0 ? ", " + t.detours + " more another way" : ""), 160, 66);
+        label(t.runs.size() + "회 주행" + (t.detours > 0 ? ", " + t.detours + " more another way" : ""), 160, 66);
         text(fitW(t.from + " \u2192 " + t.to, 448, 30), 160, 104, 30, TEXT, regular, Paint.Align.LEFT);
         hero(Format.num(t.kwh(), 1), "kWh usually", 160, 200);
-        if (pc != UNKNOWN) badge(160, 222, pc, Math.abs(pc) < 8 ? "Last time: about usual" : "Last time: " + Math.abs(pc) + "% " + (pc > 0 ? "more" : "less"));
+        if (pc != UNKNOWN) badge(160, 222, pc, Math.abs(pc) < 8 ? "지난번: 평소와 비슷함" : "지난번: " + Math.abs(pc) + "% " + (pc > 0 ? "more" : "less"));
         effGauge(s, 160, 608, 290, t.km / t.kwh(), Float.NaN);
         float y = 382;
-        line("Efficiency", Format.efficiency(s, t.km, t.kwh()), y, TEXT); y += 43;
+        line("전비", Format.efficiency(s, t.km, t.kwh()), y, TEXT); y += 43;
         line("Distance", Format.num(t.km / u, 1) + " " + Format.unit(s), y, TEXT); y += 43;
         line("Time", Math.max(1, Math.round(t.ms / 60000f)) + " min", y, TEXT); y += 43;
-        if (!Float.isNaN(t.rate)) { line("Cost", "about " + Format.money(Math.max(0, t.kwh()) * t.rate), y, TEXT); y += 43; }
+        if (!Float.isNaN(t.rate)) { line("요금", "약 " + Format.money(Math.max(0, t.kwh()) * t.rate), y, TEXT); y += 43; }
         Drives.Drive best = null;
         for (Drives.Drive d : t.runs) if (d.kwh() > 0 && (best == null || d.kwh() / d.km() < best.kwh() / best.km())) best = d;
         if (best != null) line("Best", Format.num(best.kwh(), 1) + " kWh, " + Format.day(best.start), y, GREEN);
-        button("Back", 160, 622, 320, 686, false, true, new Runnable() { public void run() { trip = null; showDrives = showTrips = true; } });
+        button("뒤로", 160, 622, 320, 686, false, true, new Runnable() { public void run() { trip = null; showDrives = showTrips = true; } });
 
         card(664, 24, 1896 + E, 696);
         float end = 1868 + E, l = 752, top = 176, bottom = 526;
-        text("Its last drives", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
-        text(us == null ? "" : fitW("Last time: " + tripWhy(us, last), 1150 + E, 26), 692, 114, 26, DIM, regular, Paint.Align.LEFT);
+        text("최근 주행 기록", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
+        text(us == null ? "" : fitW("지난번: " + tripWhy(us, last), 1150 + E, 26), 692, 114, 26, DIM, regular, Paint.Align.LEFT);
         int n = Math.min(12, t.runs.size()), from = t.runs.size() - n;
         float max = t.kwh();
         for (int i = from; i < t.runs.size(); i++) { float q = 0; for (float v : t.runs.get(i).wh) q += Math.max(0, v); max = Math.max(max, q / 1000); }
@@ -3406,7 +3406,7 @@ final class DashView extends View {
             r.set(kx, 656, kx + 16, 672); p.setColor(USE[k]); c.drawRoundRect(r, 4, 4, p);
             kx += 26 + text(Power.NAMES[k], kx + 26, 672, 24, DIM, regular, Paint.Align.LEFT) + 28;
         }
-        text((com.nemesis.kilowatch.core.Skin.light() ? "Dashed line: usual" : "White line: usual"), end, 672, 24, DIM, regular, Paint.Align.RIGHT);
+        text((com.nemesis.kilowatch.core.Skin.light() ? "점선: 평소" : "흰색 선: 평소"), end, 672, 24, DIM, regular, Paint.Align.RIGHT);
     }
 
     /** "8.1 kWh, usually 6.9: 17% more than usual, mostly climate." */
@@ -3443,12 +3443,12 @@ final class DashView extends View {
         final List<com.nemesis.kilowatch.core.Drives.Drive> l = Monitor.drives == null ? new ArrayList<com.nemesis.kilowatch.core.Drives.Drive>() : Monitor.drives.history();
         Snapshot s = Monitor.latest;
         if (l.isEmpty() || s == null) {
-            text(prefs().getBoolean("driveLog", true) ? "None yet: each drive shows here once the car is switched off." : "The drive log is off (Settings > Help and privacy).", 700, 150, 26, DIM, regular, Paint.Align.LEFT);
+            text(prefs().getBoolean("driveLog", true) ? "아직 기록이 없습니다. 차량 전원을 끄면 주행 내역이 표시됩니다." : "주행 기록이 꺼져 있습니다 (설정 > 도움말 및 개인정보).", 700, 150, 26, DIM, regular, Paint.Align.LEFT);
             return;
         }
         if (l.size() > LIST_ROWS) {
-            button("Newer", 1572 + E, 40, 1706 + E, 102, false, drivesFrom > 0, new Runnable() { public void run() { drivesFrom = Math.max(0, drivesFrom - LIST_ROWS); } });
-            button("Older", 1722 + E, 40, 1856 + E, 102, false, drivesFrom + LIST_ROWS < l.size(), new Runnable() { public void run() { if (drivesFrom + LIST_ROWS < l.size()) drivesFrom += LIST_ROWS; } });
+            button("이전", 1572 + E, 40, 1706 + E, 102, false, drivesFrom > 0, new Runnable() { public void run() { drivesFrom = Math.max(0, drivesFrom - LIST_ROWS); } });
+            button("다음", 1722 + E, 40, 1856 + E, 102, false, drivesFrom + LIST_ROWS < l.size(), new Runnable() { public void run() { if (drivesFrom + LIST_ROWS < l.size()) drivesFrom += LIST_ROWS; } });
         }
         float y = 150;
         for (int i = l.size() - 1 - drivesFrom, n = 0; i >= 0 && n < LIST_ROWS; i--, n++, y += 68) {
@@ -3456,7 +3456,7 @@ final class DashView extends View {
             text(Format.day(d.start), 700, y, 26, TEXT, regular, Paint.Align.LEFT);
             text(Format.clock(d.start), 790 + Math.min(24, E / 8), y, 24, DIM, regular, Paint.Align.LEFT);
             text(fitW(route(d), 250 + E / 4, 26), 910 + Math.min(60, E / 4), y, 26, DIM, regular, Paint.Align.LEFT);
-            text(Format.num(s.miles ? d.km() / 1.609344f : d.km(), 1) + " " + Format.unit(s), 1290 + E / 3, y, 26, TEXT, regular, Paint.Align.RIGHT);
+            text(Format.num(d.km(), 1) + " " + Format.unit(s), 1290 + E / 3, y, 26, TEXT, regular, Paint.Align.RIGHT);
             text(Format.num(d.kwh(), 1) + " kWh", 1420 + E / 2, y, 26, TEXT, regular, Paint.Align.RIGHT);
             splitBar(d.wh, 1440 + E / 2, 1560 + E / 2, y - 15, y - 1);
             int pc = against(usualFor(d), d);   // its efficiency in the colour of how it compares
@@ -3484,34 +3484,34 @@ final class DashView extends View {
     private void drive(Drives.Drive d) {
         Snapshot s = Monitor.latest;
         if (s == null) { waiting(); return; }
-        float hours = (d.end - d.start) / 3600000f, u = s.miles ? 1.609344f : 1;
+        float hours = (d.end - d.start) / 3600000f, u = 1;
         float[] same = Trips.usual(Trips.of(routes(), d), d), us = usualFor(d);
         int pc = against(us, d);
         card(128, 24, 640, 696);
         label(Format.day(d.start) + " \u00b7 " + Format.clock(d.start) + " \u2013 " + Format.clock(d.end), 160, 66);
-        text(fitW(route(d).isEmpty() ? "Drive" : route(d), 448, 30), 160, 104, 30, TEXT, regular, Paint.Align.LEFT);
+        text(fitW(route(d).isEmpty() ? "주행" : route(d), 448, 30), 160, 104, 30, TEXT, regular, Paint.Align.LEFT);
         String[] e = halves(Format.efficiency(s, d.km(), d.kwh()));
         hero(e[0], e[1], 160, 200);
         if (pc != UNKNOWN) badge(160, 222, pc, used(pc));
-        else text(us == null ? "No usual yet to compare with" : "Too short to compare", 160, 252, 26, DIM, regular, Paint.Align.LEFT);
+        else text(us == null ? "비교할 평소 주행 기록이 아직 없습니다." : "비교하기에는 주행 거리가 너무 짧습니다.", 160, 252, 26, DIM, regular, Paint.Align.LEFT);
         effGauge(s, 160, 608, 290, d.kwh() > 0 ? d.km() / d.kwh() : Float.NaN, us == null ? Float.NaN : 1000 * us[0] / (us[1] + us[2] + us[3] + us[4] + us[5]));
         float y = 382;
         line("Distance", Format.num(d.km() / u, 1) + " " + Format.unit(s), y, TEXT); y += 43;
-        line("Energy", Format.num(d.kwh(), 1) + " kWh", y, TEXT); y += 43;
+        line("에너지", Format.num(d.kwh(), 1) + " kWh", y, TEXT); y += 43;
         if (!Float.isNaN(d.soc0) && !Float.isNaN(d.soc1)) { line("Battery", Format.pct(d.soc0) + "% \u2192 " + Format.pct(d.soc1) + "%", y, TEXT); y += 43; }
-        if (!Float.isNaN(d.rate)) { line("Cost", "about " + Format.money(d.cost()), y, TEXT); y += 43; }
-        if (hours > 0.02f) { line("Average speed", Math.round(d.km() / u / hours) + (s.miles ? " mph" : " km/h"), y, TEXT); y += 43; }
+        if (!Float.isNaN(d.rate)) { line("요금", "약 " + Format.money(d.cost()), y, TEXT); y += 43; }
+        if (hours > 0.02f) { line("평균 속도", Math.round(d.km() / hours) + " km/h", y, TEXT); y += 43; }
         if (!Float.isNaN(d.outC)) line("Outside", Format.temp(s, d.outC), y, TEXT);
-        button("Back", 160, 622, 320, 686, false, true, new Runnable() { public void run() { drive = null; } });
+        button("뒤로", 160, 622, 320, 686, false, true, new Runnable() { public void run() { drive = null; } });
 
         card(664, 24, 1896 + E, 696);
         float end = 1868 + E;
-        chip("Energy", end - 300, 40, end - 156, 98, !driveStyle, new Runnable() { public void run() { driveStyle = false; } });
-        chip("Driving", end - 144, 40, end, 98, driveStyle, new Runnable() { public void run() { driveStyle = true; } });
+        chip("에너지", end - 300, 40, end - 156, 98, !driveStyle, new Runnable() { public void run() { driveStyle = false; } });
+        chip("주행", end - 144, 40, end, 98, driveStyle, new Runnable() { public void run() { driveStyle = true; } });
         if (driveStyle) { driving(s, d, end); return; }
-        text("Where the energy went", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
+        text("에너지 사용 내역", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
         String why = same != null ? tripWhy(same, d) : Drives.why(d, us);
-        text(fitW(why.isEmpty() ? (us == null ? "Compared with your usual once there are more drives." : "") : why, end - 692, 26), 692, 130, 26, DIM, regular, Paint.Align.LEFT);
+        text(fitW(why.isEmpty() ? (us == null ? "주행 기록이 더 쌓이면 평소와 비교할 수 있습니다." : "") : why, end - 692, 26), 692, 130, 26, DIM, regular, Paint.Align.LEFT);
         splitBar(d.wh, 692, end, 152, 186);
         // per distance, this drive over the usual; a part that made a real difference is in its colour
         float max = 1, sum = 0, was = 0;
@@ -3543,11 +3543,11 @@ final class DashView extends View {
             if (us != null) {
                 float x = bl + (br - bl) * b / max;
                 p.setColor(0xFFF2FBFE); usualAt(x, yy - 20, yy + 20);
-                text("usual " + Math.round(us[i + 1] / us[0] * u), end, yy + 28, 24, DIM, regular, Paint.Align.RIGHT);
+                text( "평소 " + Math.round(us[i + 1] / us[0] * u), end, yy + 28, 24, DIM, regular, Paint.Align.RIGHT);
             }
         }
         if (!Float.isNaN(d.regen)) recovered(d, bl, br, end);
-        String marks = com.nemesis.kilowatch.core.Skin.light() ? "Dark marks" : "White marks";
+        String marks = com.nemesis.kilowatch.core.Skin.light() ? "어두운 표시" : "흰색 표시";
         text(us == null ? "" : marks + ": your usual" + (same != null ? " on this trip" : ""), 692, 670, 24, GREY, regular, Paint.Align.LEFT);
     }
 
@@ -3563,8 +3563,8 @@ final class DashView extends View {
         p.setColor(TEXT); p.setStrokeWidth(2.6f); r.set(711, yy - 13, 737, yy + 13); c.drawArc(r, -40, 285, false, p);   // round and back
         p.setStyle(Paint.Style.FILL);
         path.reset(); path.moveTo(725, yy - 19); path.lineTo(725, yy - 5); path.lineTo(715, yy - 12); path.close(); c.drawPath(path, p);
-        text("Recovered", 776, yy - 4, 28, TEXT, regular, Paint.Align.LEFT);
-        text("of " + Format.num(used / 1000f, 2) + " kWh", 776, yy + 28, 24, DIM, regular, Paint.Align.LEFT);
+        text("회생 에너지", 776, yy - 4, 28, TEXT, regular, Paint.Align.LEFT);
+        text( "중 " + Format.num(used / 1000f, 2) + " kWh", 776, yy + 28, 24, DIM, regular, Paint.Align.LEFT);
         // the whole bar is what the motors used; the green end came back
         float at = br - (br - bl) * Math.min(1, share);
         p.setColor(tint(USE[0], 0x77)); r.set(bl, yy - 20, br, yy + 20); c.drawRoundRect(r, 6, 6, p);
@@ -3576,7 +3576,7 @@ final class DashView extends View {
         text(Math.round(share * 100) + "%" + (Float.isNaN(usual) ? " came back" : ", usual " + Math.round(usual * 100) + "%"), end, yy + 28, 24, DIM, regular, Paint.Align.RIGHT);
     }
 
-    private static final String[] STEPS = { "Your usual", "Speed", "Starts and stops", "Climate", "Everything else", "This drive" };
+    private static final String[] STEPS = { "평소", "속도", "급가속 및 정차", "공조", "기타", "이번 주행" };
 
     /** from the usual to this drive, a step for each thing that changed it: up used more, down less */
     private void steps(float[] v, boolean same, float end) {
@@ -3589,7 +3589,7 @@ final class DashView extends View {
         float px = (bottom - top - 56) / (hi - lo);
         // the two that are down to the driver, together
         r.set(l + col + 4, 154, l + 3 * col - 4, 450); p.setStyle(Paint.Style.FILL); p.setColor(0x0A5CD3F2); c.drawRoundRect(r, 12, 12, p);
-        text(same ? "How you drove" : "Speed and roads", l + 2 * col, 184, 24, TEXT, regular, Paint.Align.CENTER);
+        text(same ? "주행 습관" : "속도 및 도로", l + 2 * col, 184, 24, TEXT, regular, Paint.Align.CENTER);
         at = v[0];
         for (int i = 0; i < 6; i++) {
             float x = l + col * (i + 0.5f), was = at;
@@ -3623,20 +3623,20 @@ final class DashView extends View {
 
     /** how it was driven, and whether that helped (core/Style) */
     private void driving(Snapshot s, Drives.Drive d, float end) {
-        text("Your driving", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
+        text("운전 습관", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
         if (!Style.known(d)) {
-            wrap(d.style.km <= 0 ? "Nothing here for this drive. Kilowatch started following how you drive in 0.2.0, and needs the car's speed for it."
+            wrap(d.style.km <= 0 ? "이번 주행 기록은 없습니다. KiloWatch 0.2.0부터 주행 습관을 기록하며 차량 속도 정보가 필요합니다."
                     + (ChargePort.speedError == null ? "" : " Speed: " + ChargePort.speedError)
-                : d.km() < 1.6f ? "Too short to say anything about."
+                : d.km() < 1.6f ? "분석하기에는 주행 거리가 너무 짧습니다."
                 : "The car's speed was only seen for part of this drive, or didn't agree with the odometer, so nothing is worked out from it. By speed: "
-                    + Format.num((float) d.style.km / (s.miles ? 1.609344f : 1), 1) + " " + Format.unit(s) + " of " + Format.num(d.km() / (s.miles ? 1.609344f : 1), 1) + ".", 692, 150, end - 692, 28, DIM);
+                    + Format.num((float) d.style.km, 1) + " " + Format.unit(s) + " 중 " + Format.num(d.km(), 1) + ".", 692, 150, end - 692, 28, DIM);
             return;
         }
-        float u = s.miles ? 1.609344f : 1;
+        float u = 1;
         Trips.Route route = Trips.of(routes(), d);
         Style.Usual us = Style.usual(route, Monitor.drives.history(), d);
         Style y = d.style;
-        if (us == null) text("Compared with your usual once there are more drives.", 692, 130, 26, DIM, regular, Paint.Align.LEFT);
+        if (us == null) text("주행 기록이 더 쌓이면 평소와 비교할 수 있습니다.", 692, 130, 26, DIM, regular, Paint.Align.LEFT);
         else {
             boolean same = Style.sameTrip(route, d);
             int[] v = Style.parts(d, us);
@@ -3646,16 +3646,16 @@ final class DashView extends View {
         }
         float top = us == null ? 176 : 466, w = (end - 692 - 3 * 14) / 4;
         Style o = us == null ? null : us.style;
-        tile(692, top, w, "Speed on the move", String.valueOf(Math.round(y.speed() / u)), s.miles ? "mph" : "km/h", o == null ? "without stops" : "usual " + Math.round(o.speed() / u));
-        tile(692 + (w + 14), top, w, "Hard starts", String.valueOf(y.go), "", o == null ? "" : often(o.go / o.km * y.km));
-        tile(692 + 2 * (w + 14), top, w, "Hard braking", String.valueOf(y.brake), "", o == null ? "" : often(o.brake / o.km * y.km));
-        tile(692 + 3 * (w + 14), top, w, "Stops", String.valueOf(y.stops), Math.round(y.stopped / 60) + " min", o == null ? "" : often(o.stops / o.km * y.km));
+        tile(692, top, w, "주행 중 속도", String.valueOf(Math.round(y.speed() / u)), "km/h", o == null ? "정차 제외" :  "평소 " + Math.round(o.speed() / u));
+        tile(692 + (w + 14), top, w, "급가속", String.valueOf(y.go), "", o == null ? "" : often(o.go / o.km * y.km));
+        tile(692 + 2 * (w + 14), top, w, "급제동", String.valueOf(y.brake), "", o == null ? "" : often(o.brake / o.km * y.km));
+        tile(692 + 3 * (w + 14), top, w, "정차", String.valueOf(y.stops), Math.round(y.stopped / 60) + " min", o == null ? "" : often(o.stops / o.km * y.km));
         // the distance by how fast the road was
         float by = top + 138, room = end - 692 - 4, at = 692;
         double fast = Math.max(0, y.km - y.town - y.road);
         double[] part = { y.town, y.road, fast };
         int[] shade = { 0xFF2AA3C7, 0xFF3FC9A0, 0xFFC6E84E };
-        String[] name = s.miles ? new String[] { "under 30 mph", "30 to 55", "over 55" } : new String[] { "under 50 km/h", "50 to 90", "over 90" };
+        String[] name = { "시속 50km 미만", "시속 50~90km", "시속 90km 초과" };
         float kx = 692;
         if (o != null) {   // the usual under it, thinner
             double[] op = { o.town, o.road, Math.max(0, o.km - o.town - o.road) };
@@ -3673,11 +3673,11 @@ final class DashView extends View {
             r.set(kx, by + 40, kx + 16, by + 56); c.drawRoundRect(r, 4, 4, p);
             kx += 26 + text(name[i] + ": " + Math.round(part[i] / y.km * 100) + "%", kx + 26, by + 56, 24, DIM, regular, Paint.Align.LEFT) + 28;
         }
-        text(us == null ? "" : "Estimated. Thin bar: your usual", end, by + 56, 24, GREY, regular, Paint.Align.RIGHT);
+        text(us == null ? "" : "추정값 · 얇은 막대: 평소", end, by + 56, 24, GREY, regular, Paint.Align.RIGHT);
     }
 
     /** the usual count over this drive's distance */
-    private static String often(double n) { return n > 0 && n < 0.5 ? "usual under 1" : "usual " + Math.round(n); }
+    private static String often(double n) { return n > 0 && n < 0.5 ? "평소 1회 미만" :  "평소 " + Math.round(n); }
 
     private void tile(float l, float t, float w, String name, String v, String unit, String under) {
         text(name, l + 18, t + 32, 24, DIM, regular, Paint.Align.LEFT);
@@ -3687,7 +3687,7 @@ final class DashView extends View {
     }
 
     private static String kind(Sessions.Session x) {
-        return "dc".equals(x.kind) ? "DC" : "away".equals(x.kind) ? "While off" : "AC";
+        return "dc".equals(x.kind) ? "DC" : "away".equals(x.kind) ? "전원 꺼짐 중" : "AC";
     }
 
     private static boolean power(List<float[]> sm) {
@@ -3706,10 +3706,10 @@ final class DashView extends View {
         String at = x.where.isEmpty() ? x.place : x.where;
         text(fitW(kind(x) + (at.isEmpty() ? "" : " \u00b7 " + at), 448, 30), 160, 104, 30, A, regular, Paint.Align.LEFT);
         hero((x.estimated ? "\u2248" : "") + Format.num(x.kwh, 1), "kWh", 160, 200);
-        text(Format.money(x.cost), 608, 200, 48, TEXT, light, Paint.Align.RIGHT);
+        text(sessionMoney(x), 608, 200, 48, TEXT, light, Paint.Align.RIGHT);
         int pc = priced(x);
-        if (pc != UNKNOWN) badge(160, 222, pc, perKwh(x) + " per kWh" + (Math.abs(pc) < 8 ? ", as usual" : x.cost < 0.005f ? "" : ", " + Math.abs(pc) + "% " + (pc > 0 ? "more" : "less")));
-        else if (x.kwh > 0.05f) text(perKwh(x) + " per kWh", 160, 252, 26, DIM, regular, Paint.Align.LEFT);
+        if (pc != UNKNOWN) badge(160, 222, pc, perKwh(x) + " / kWh" + (Math.abs(pc) < 8 ? ", 평소와 동일" : x.cost < 0.005f ? "" : ", " + Math.abs(pc) + "% " + (pc > 0 ? "more" : "less")));
+        else if (x.kwh > 0.05f) text(perKwh(x) + " / kWh", 160, 252, 26, DIM, regular, Paint.Align.LEFT);
         // the part of the battery it filled
         p.setStyle(Paint.Style.FILL); p.setColor(0xFF0F1D24); r.set(160, 290, 608, 312); c.drawRoundRect(r, 5, 5, p);
         float b0 = 160 + 448 * x.soc0 / 100, b1 = Math.max(b0 + 6, 160 + 448 * x.soc1 / 100);
@@ -3723,10 +3723,10 @@ final class DashView extends View {
         // rows only for what is known
         float y = 394;
         if (x.wallKwh > x.kwh) {   // what the cost is for
-            line("From the wall", "about " + Format.num(x.wallKwh, 1) + " kWh", y, TEXT); y += 43;
+            line("외부 전원에서 공급", "약 " + Format.num(x.wallKwh, 1) + " kWh", y, TEXT); y += 43;
         }
         if (!Float.isNaN(x.touRate) && x.touKwh >= 0.05f) {
-            line(x.touRate <= 0 ? "Free hours" : "Time-of-use", Format.num(x.touKwh, 1) + " kWh" + (x.touRate <= 0 ? "" : (x.touMixed ? ", avg " + rateText(Math.round(x.touRate * 100) / 100f) : " at " + rateText(x.touRate))), y, x.touRate <= 0 ? GREEN : TEXT); y += 43;
+            line(x.touRate <= 0 ? "무료 시간" : "시간대별 요금", Format.num(x.touKwh, 1) + " kWh" + (x.touRate <= 0 ? "" : (x.touMixed ? ", 평균 " + rateText(Math.round(x.touRate * 100) / 100f) : " · " + rateText(x.touRate))), y, x.touRate <= 0 ? GREEN : TEXT); y += 43;
         }
         if (!Float.isNaN(x.peakKw)) { line("Peak power", Format.num(x.peakKw, 1) + " kW", y, TEXT); y += 43; }
         if (hours > 0.05f && !x.estimated) { line("Average power", Format.num(x.kwh / hours, 1) + " kW", y, TEXT); y += 43; }
@@ -3737,20 +3737,20 @@ final class DashView extends View {
             // against the same reckoning (the battery level between charges), and not for a short hop: a level step says little there
             float[] us = Sessions.recent(all, capKwh(), 480);
             int q = us == null || !(d[1] > 0) || d[0] < 30 ? UNKNOWN : Math.round((d[1] / d[0] / (us[1] / us[0]) - 1) * 100);
-            String say = Format.dist(ls, d[0]) + " " + Format.unit(ls) + " at " + Format.efficiency(ls, d[0], d[1]);
-            line(least > 0 ? "Before it" : "Driven before", say, y, tone(q));
+            String say = Format.dist(ls, d[0]) + " " + Format.unit(ls) + " · " + Format.efficiency(ls, d[0], d[1]);
+            line(least > 0 ? "이전" : "이전 주행", say, y, tone(q));
             if (q != UNKNOWN && Math.abs(q) >= 8) { p.setTextSize(26); p.setTypeface(regular); markEff(ls, 608 - p.measureText(say) - 24, y - 9, q); }
         }
         // back to where it was opened from: the Charging page's last session card, or History
-        button("Back", 160, 622, 320, 686, false, true, new Runnable() { public void run() {
+        button("뒤로", 160, 622, 320, 686, false, true, new Runnable() { public void run() {
             session = null;
             if (sessionFromCharging) { page = 0; sessionFromCharging = false; }
         } });
 
         card(664, 24, 1896 + E, 696);
         if (sm.size() < 2) {
-            text("Battery level", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
-            text(x.estimated ? "Charged while the car was off: worked out from the battery level, no samples."
+            text("배터리 잔량", 692, 76, 32, TEXT, regular, Paint.Align.LEFT);
+            text(x.estimated ? "차량 전원이 꺼진 상태에서 충전됨: 측정값 없이 배터리 잔량 변화로 계산했습니다."
                 : "No samples kept for this session.", 692, 122, 26, DIM, regular, Paint.Align.LEFT);
             return;
         }
@@ -3760,11 +3760,11 @@ final class DashView extends View {
         for (float[] v : sm) if (!Float.isNaN(v[2])) kmax = Math.max(kmax, v[2]);
         kmax = (float) Math.ceil(kmax / (kmax > 20 ? 50 : 2)) * (kmax > 20 ? 50 : 2);
         if (power) graph(sm, 2, "Power", kmax, " kW", gl, gr, 70, 118, 350, tmax, dc);
-        graph(sm, 1, "Battery level", 100, "%", gl, gr, power ? 410 : 70, power ? 456 : 118, 632, tmax, dc);
+        graph(sm, 1, "배터리 잔량", 100, "%", gl, gr, power ? 410 : 70, power ? 456 : 118, 632, tmax, dc);
         int step = tmax > 240 ? 60 : tmax > 60 ? 30 : 10;
         for (int t = 0; t <= tmax; t += step) {
             float xx = gl + (gr - gl) * t / tmax;
-            String say = t == 0 ? "Start" : t >= 60 ? (t / 60) + " h" + (t % 60 == 0 ? "" : " " + t % 60) : t + " min";
+            String say = t == 0 ? "시작" : t >= 60 ? (t / 60) + " h" + (t % 60 == 0 ? "" : " " + t % 60) : t + " min";
             text(say, xx, 668, 24, DIM, regular, t == 0 ? Paint.Align.LEFT : xx > gr - 30 ? Paint.Align.RIGHT : Paint.Align.CENTER);
         }
     }
@@ -3805,20 +3805,22 @@ final class DashView extends View {
 
     private float price(List<Sessions.Session> h, boolean dc) {
         List<Sessions.Session> l = new ArrayList<Sessions.Session>();
-        for (Sessions.Session x : h) if ("dc".equals(x.kind) == dc) l.add(x);
+        for (Sessions.Session x : h) if ("KRW".equals(x.currency) && "dc".equals(x.kind) == dc) l.add(x);
         return l.size() < 3 ? Float.NaN : Drives.rate(l, 10 * capKwh());
     }
 
     /** a charge's price per kWh over (+) or under (-) what this kind of charging (fast, or not) lately costs, in % */
     private int priced(Sessions.Session x) {
         List<Sessions.Session> h = Monitor.sessions == null ? null : Monitor.sessions.history();
-        if (h == null || !(x.kwh > 0.05f)) return UNKNOWN;
+        if (h == null || !"KRW".equals(x.currency) || !(x.kwh > 0.05f)) return UNKNOWN;
         if (h.size() != pricedN) { pricedN = h.size(); priceAc = price(h, false); priceDc = price(h, true); }
         float priceIs = "dc".equals(x.kind) ? priceDc : priceAc;
         return priceIs > 0 ? Math.round((x.cost / x.kwh / priceIs - 1) * 100) : UNKNOWN;
     }
 
-    private static String perKwh(Sessions.Session x) { return x.cost < 0.005f ? "Free" : Format.money(x.cost / x.kwh); }
+    private static String perKwh(Sessions.Session x) { return !"KRW".equals(x.currency) ? "요금 미확인" : x.cost < 0.005f ? "무료" : Format.money(x.cost / x.kwh); }
+
+    private static String sessionMoney(Sessions.Session x) { return "KRW".equals(x.currency) ? Format.money(x.cost) : "통화 미확인"; }
 
     // ---------------------------------------------------------------- remote viewing, Home Assistant, settings
 
@@ -3828,7 +3830,7 @@ final class DashView extends View {
     // ---------------------------------------------------------------- settings
 
     /** the settings sections, in the list on the left */
-    private static final String[] SECTIONS = { "Changing settings", "Smart charging", "Keys and pop-ups", "Rates and battery", "Remote access", "Backup", "Help and privacy" };
+    private static final String[] SECTIONS = { "설정 변경", "스마트 충전", "키 및 알림", "요금 및 배터리", "원격 접속", "백업", "도움말 및 개인정보" };
     int section;   // package-visible for the preview
     int remotePage;   // Remote access: 0 its three choices, 1 phone page, 2 Home Assistant, 3 your server
 
@@ -3985,7 +3987,7 @@ final class DashView extends View {
     String crumbs() {
         if (page != 3) return "";
         if (section == 4 && remotePage > 0) return REMOTE[remotePage - 1];
-        return section == 2 && menuSub > 0 ? menuSub == 1 ? "Head unit star key" : "Steering wheel star key" : "";
+        return section == 2 && menuSub > 0 ? menuSub == 1 ? "헤드유닛 별표 버튼" : "핸들 별표 버튼" : "";
     }
 
     private void settings(Snapshot s) {
@@ -4026,10 +4028,10 @@ final class DashView extends View {
 
     private void listChanges(SharedPreferences sp, Context ctx) {
         boolean allow = sp.getBoolean("allowChanges", true);
-        check("Let Kilowatch change charge settings", allow && SmartCharge.offPending(ctx) ? "Putting Smart charging's changes back first, then off"
-            : allow ? "Each change is sent when you tap it, and read back" : "Off: Kilowatch only reads", allow, new Runnable() { public void run() { switchChanges(); } });
-        heading("With ccNC");
-        check("Look like ccNC", "Full screen, with its bars, theme and font", CcncLook.wanted(ctx), new Runnable() { public void run() { switchLook(); } });
+        check("KiloWatch의 충전 설정 변경 허용", allow && SmartCharge.offPending(ctx) ? "스마트 충전 설정을 먼저 복원한 뒤 끕니다."
+            : allow ? "누를 때마다 차량에 변경 사항을 전송하고 적용 여부를 확인합니다." : "꺼짐: KiloWatch는 차량 정보를 읽기만 합니다.", allow, new Runnable() { public void run() { switchChanges(); } });
+        heading("ccNC 연동");
+        check("ccNC 화면 스타일 사용", "ccNC의 상단/하단 바, 테마 및 글꼴 사용", CcncLook.wanted(ctx), new Runnable() { public void run() { switchLook(); } });
         note("If you change off-peak hours in ccNC, Smart charging leaves them alone until you next plug in.", DIM);
         endList();
         guide("Covers everything Kilowatch can send to the car: charge limits, AC current, off-peak hours, departures, full charges, Stop charging and preconditioning. "
@@ -4040,24 +4042,24 @@ final class DashView extends View {
         boolean on = SmartCharge.on(ctx), enough = SmartCharge.enough(ctx), warm = SmartCharge.warm(ctx), f = s != null && s.fahrenheit;
         smartStop(ctx, on, enough, warm);
         if (stopSay != null) { item(stopFix, stopSay, AMBER, true, true, stopGo); }
-        else if (SmartCharge.tonight(ctx) != null) opens("Tonight's plan", tonightSay(), new Runnable() { public void run() { tonightOpen = true; } });
-        check("Ready just in time", "Finishes " + SmartCharge.buffer(ctx) + " min before you usually leave " + SmartCharge.home(ctx), on, flip("smartOn", false));
+        else if (SmartCharge.tonight(ctx) != null) opens("오늘 밤 충전 계획", tonightSay(), new Runnable() { public void run() { tonightOpen = true; } });
+        check("출발 시간에 맞춰 충전 완료", "Finishes " + SmartCharge.buffer(ctx) + " min before you usually leave " + SmartCharge.home(ctx), on, flip("smartOn", false));
         if (on) {
             final int floor = SmartCharge.floor(ctx);
             spin("Don't hold back below", floor + "%", new Runnable() { public void run() { sp.edit().putInt("smartFloor", Math.max(SmartCharge.FLOOR_MIN, floor - 5)).apply(); } },
                 new Runnable() { public void run() { sp.edit().putInt("smartFloor", Math.min(SmartCharge.FLOOR_MAX, floor + 5)).apply(); } });
         }
-        check("Just enough for tomorrow", "What that day usually uses, plus some spare", enough, flip("smartEnough", false));
+        check("내일 필요한 만큼만 충전", "해당 요일의 평소 사용량에 여유분 추가", enough, flip("smartEnough", false));
         if (enough) {
             String[] n = new String[SmartCharge.EXTRAS.length];
             int at = -1;
             for (int i = 0; i < n.length; i++) { n[i] = "+" + SmartCharge.EXTRAS[i] + "%"; if (SmartCharge.EXTRAS[i] == SmartCharge.extra(ctx)) at = i; }
             segments("Spare on top of a usual day", n, at, new Choice() { public void pick(int k) { sp.edit().putInt("smartExtra", SmartCharge.EXTRAS[k]).apply(); } });
         }
-        check("Warm the car before I leave", "On cold days, with defrost below freezing", warm, flip("smartWarm", false));
+        check("출발 전 차량 예열", "추운 날씨에 작동하며 영하에서는 성에 제거", warm, flip("smartWarm", false));
         if (warm) {
             final int[] b = { 10, 0, SmartCharge.WARM_ALWAYS };
-            String[] n = { "Below " + SmartCharge.temp(b[0], f), "Below " + SmartCharge.temp(b[1], f), "Always" };
+            String[] n = { "Below " + SmartCharge.temp(b[0], f), "Below " + SmartCharge.temp(b[1], f), "항상" };
             int at = -1;
             for (int i = 0; i < b.length; i++) if (b[i] == SmartCharge.warmBelow(ctx)) at = i;
             segments("When it's this cold outside", n, at, new Choice() { public void pick(int k) { sp.edit().putInt("smartWarmBelow", b[k]).apply(); } });
@@ -4066,10 +4068,10 @@ final class DashView extends View {
                     sp.edit().putInt("smartWarmTemp", ChargePlan.tempOk(wt) && wt == ChargePlan.TEMP_MIN ? -1 : stepTemp(wt, -1)).apply();
                 } }, new Runnable() { public void run() { sp.edit().putInt("smartWarmTemp", stepTemp(wt, 1)).apply(); } });
         }
-        heading("What Kilowatch has learned");
+        heading("KiloWatch가 학습한 내용");
         if (on) {
             final float own = SmartCharge.ownKw(ctx);
-            opens("Charger speed at " + SmartCharge.home(ctx), Float.isNaN(own) ? "Learned from your charges" : Format.num(own, 1) + " kW, set by you", new Runnable() { public void run() { askCharger(own); } });
+            opens("충전기 속도 · " + SmartCharge.home(ctx), Float.isNaN(own) ? "충전 기록으로 학습됨" : Format.num(own, 1) + " kW, set by you", new Runnable() { public void run() { askCharger(own); } });
         }
         long now = System.currentTimeMillis();
         if (learned == null || now - learnedAt > 30000) { learned = learn(ctx, s, now); learnedAt = now; }
@@ -4082,17 +4084,17 @@ final class DashView extends View {
 
     private static String tonightSay() {
         com.nemesis.kilowatch.core.JustInTime.Plan a = SmartCharge.active;
-        return a == null ? SmartCharge.status : "Starts " + com.nemesis.kilowatch.core.Habits.clock(a.startMin) + ", ready by " + Format.clock(a.ready);
+        return a == null ? SmartCharge.status : "시작 " + com.nemesis.kilowatch.core.Habits.clock(a.startMin) + ", 완료 예정 " + Format.clock(a.ready);
     }
 
     /** a star key's line: what it does, or how a change is going */
     private void keyItem(String title, int now, StarKey.Pending pending, long stuckMs, String said, long saidAt, boolean fixed, Runnable run) {
         long t = System.currentTimeMillis();
-        String say = fixed ? "Set it in the car's button settings" : now == StarKey.OFF ? "As the car's own button settings say" : StarKey.NAMES[now];
+        String say = fixed ? "차량의 버튼 설정에서 지정하세요." : now == StarKey.OFF ? "차량 자체 버튼 설정을 따릅니다." : StarKey.NAMES[now];
         int color = DIM;
         if (pending != null) {
             boolean stuck = t - pending.since > stuckMs;
-            say = stuck ? "This change isn't going through. If it stays like this, restart the head unit." : "Changing to " + StarKey.NAMES[pending.what] + "\u2026";
+            say = stuck ? "변경이 적용되지 않습니다. 계속되면 헤드유닛을 재시작하세요." : "변경 중: " + StarKey.NAMES[pending.what] + "\u2026";
             color = stuck ? AMBER : DIM;
             postInvalidateDelayed(500);
         } else if (said != null && t - saidAt < 15000) { say = said; color = AMBER; postInvalidateDelayed(1000); }
@@ -4104,7 +4106,7 @@ final class DashView extends View {
         if (menuSub > 0) {
             StarKey.Pending go = wheel ? StarKey.wheelPending : StarKey.headPending;
             int now = go != null ? go.what : wheel ? StarKey.wheel() : StarKey.headUnit();
-            String[] does = { "The car's own button settings decide", "Starts or cancels battery warming", "Opens it, or closes it while it's open, in Park", "Brings up this screen" };
+            String[] does = { "차량 자체 버튼 설정을 따릅니다.", "배터리 예열을 시작하거나 취소합니다.", "P단에서 충전구를 열거나 열린 충전구를 닫습니다.", "이 화면을 엽니다." };
             for (int i = 0; i < does.length; i++) {
                 final int k = i;
                 tick(StarKey.NAMES[i], does[i], DIM, i == now, true, new Runnable() { public void run() { StarKey.change(ctx, wheel, k); menuSub = 0; } });
@@ -4113,87 +4115,87 @@ final class DashView extends View {
             guide("What a press of the star key does.", 108);
             return;
         }
-        keyItem("Head unit star key", StarKey.headUnit(), StarKey.headPending, StarKey.STUCK_MS, StarKey.headSaid, StarKey.headSaidAt, false, sub(1));
-        keyItem("Steering wheel star key", StarKey.wheel(), StarKey.wheelPending, StarKey.WHEEL_STUCK_MS, StarKey.wheelSaid, StarKey.wheelSaidAt, hmg, sub(2));
-        heading("Pop-ups");
-        check("When a charge ends", "Finished, or stopped short while still plugged in", sp.getBoolean("chargeEndPopup", true), flip("chargeEndPopup", true));
+        keyItem("헤드유닛 별표 버튼", StarKey.headUnit(), StarKey.headPending, StarKey.STUCK_MS, StarKey.headSaid, StarKey.headSaidAt, false, sub(1));
+        keyItem("핸들 별표 버튼", StarKey.wheel(), StarKey.wheelPending, StarKey.WHEEL_STUCK_MS, StarKey.wheelSaid, StarKey.wheelSaidAt, hmg, sub(2));
+        heading("알림");
+        check("충전 종료 시", "충전 완료 또는 케이블 연결 상태에서 충전 중지 시", sp.getBoolean("chargeEndPopup", true), flip("chargeEndPopup", true));
         final int below = sp.getInt("plugBelow", com.nemesis.kilowatch.core.PlugReminder.DEFAULT_BELOW);
         boolean rem = sp.getBoolean("plugReminder", false), spot = SmartCharge.anySpot(ctx);
-        tick("Plug-in reminder", rem && !spot ? "Not working yet: save a place's spot first (Plan, Edit, then the place)" : "When you arrive at a place and don't plug in",
+        tick("충전 케이블 연결 알림", rem && !spot ? "아직 작동하지 않습니다: 충전 계획 > 편집 > 장소에서 위치를 먼저 저장하세요." : "장소에 도착했는데 충전 케이블을 연결하지 않은 경우",
             rem && !spot ? AMBER : DIM, rem, false, flip("plugReminder", false));
         if (rem) spin("Only below", below + "%", new Runnable() { public void run() { prefs().edit().putInt("plugBelow", com.nemesis.kilowatch.core.PlugReminder.level(String.valueOf(below - 5))).apply(); } },
             new Runnable() { public void run() { prefs().edit().putInt("plugBelow", com.nemesis.kilowatch.core.PlugReminder.level(String.valueOf(below + 5))).apply(); } });
-        check("Open Kilowatch when you plug in", "If the head unit's screen is on", sp.getBoolean("openOnPlug", false), flip("openOnPlug", false));
+        check("충전 케이블 연결 시 KiloWatch 열기", "If the head unit's screen is on", sp.getBoolean("openOnPlug", false), flip("openOnPlug", false));
         endList();
-        guide(hmg ? "With HMG-API, the steering wheel's star key is set in the car's own button settings, where Kilowatch is one of the choices."
+        guide(hmg ? "HMG-API 사용 시 차량의 버튼 설정에서 KiloWatch를 선택해 핸들의 별표 버튼을 지정하세요."
             : "The star keys can precondition the battery, open the charge port or open Kilowatch.", 108);
     }
 
     private void listRates(SharedPreferences sp, Snapshot s) {
-        opens("AC (home)", String.format(java.util.Locale.US, "$%.2f per kWh", sp.getFloat("homeRate", 0.17f)), new Runnable() { public void run() { askRate(false); } });
-        opens("DC (public)", String.format(java.util.Locale.US, "$%.2f per kWh", sp.getFloat("publicRate", 0.48f)), new Runnable() { public void run() { askRate(true); } });
-        heading("Battery size");
+        opens("완속 충전(집)", Float.isNaN(sp.getFloat("homeRate", Float.NaN)) ? "미설정" : Format.money(sp.getFloat("homeRate", Float.NaN)) + "/kWh", new Runnable() { public void run() { askRate(false); } });
+        opens("급속 충전(공용)", Float.isNaN(sp.getFloat("publicRate", Float.NaN)) ? "미설정" : Format.money(sp.getFloat("publicRate", Float.NaN)) + "/kWh", new Runnable() { public void run() { askRate(true); } });
+        heading("배터리 용량");
         final float own = sp.getFloat("packOwn", Float.NaN);
         final boolean mine = PackSize.valid(own);
         final float whenNew = s == null || Float.isNaN(s.capacityNewKwh) ? Decoder.DEFAULT_CAPACITY_KWH : s.capacityNewKwh, size = mine ? own : PackSize.usable(whenNew);
-        opens("Usable size", String.format(java.util.Locale.US, "%.1f kWh", size) + (mine ? ", set by you" : ", from the car"), new Runnable() { public void run() { askSize(size); } });
-        item("When new", String.format(java.util.Locale.US, "%.1f kWh", whenNew), DIM, false, true, null);
-        item("Battery health", PackSize.health > 0 ? PackSize.health + "%" : "This car hasn't given it", DIM, false, true, null);
+        opens("사용 가능 용량", String.format(java.util.Locale.US, "%.1f kWh", size) + (mine ? ", 직접 설정" : ", 차량에서 가져옴"), new Runnable() { public void run() { askSize(size); } });
+        item("새 배터리 용량", String.format(java.util.Locale.US, "%.1f kWh", whenNew), DIM, false, true, null);
+        item("배터리 상태", PackSize.health > 0 ? PackSize.health + "%" : "This car hasn't given it", DIM, false, true, null);
         endList();
         float y = guide("AC charges are priced on what came from the wall. A place can have its own rate, and free or cheap hours (Plan, Edit, then the place).", 108);
-        guide(mine ? "Clear your size to use the car's." : "If an OBD app shows less than this at 100%, set that size here.", y + 24);
+        guide(mine ? "차량의 배터리 용량을 사용하려면 직접 입력한 값을 지우세요." : "OBD 앱에서 100%일 때 이보다 낮은 용량이 표시되면 여기에 해당 용량을 입력하세요.", y + 24);
     }
 
     private void listRemote(SharedPreferences sp, Context ctx) {
         String[] now = {
-            sp.getBoolean("remote", false) ? "On" + (sp.getBoolean("remoteStop", false) ? ", can stop a charge" : "") : "Off",
-            sp.getBoolean("mqtt", false) ? "off".equals(HomeAssistant.state) ? "On" : "On: " + HomeAssistant.state : "Off",
-            Cloud.linked(ctx) ? "Linked: " + Cloud.state : "Not linked",
+            sp.getBoolean("remote", false) ? "켜짐" + (sp.getBoolean("remoteStop", false) ? ", 충전 중지 가능" : "") : "꺼짐",
+            sp.getBoolean("mqtt", false) ? "off".equals(HomeAssistant.state) ? "켜짐" : "켜짐: " + HomeAssistant.state : "꺼짐",
+            Cloud.linked(ctx) ? "Linked: " + Cloud.state : "연결 안 됨",
         };
         for (int i = 0; i < REMOTE.length; i++) {
             final int k = i;
             opens(REMOTE[i], now[i], new Runnable() { public void run() { remotePage = k + 1; } });
         }
         endList();
-        guide("See the charge on a phone on the same Wi-Fi, as sensors in Home Assistant, or from anywhere through a server you run.", 108);
+        guide("같은 Wi-Fi에 연결된 휴대전화나 Home Assistant에서 충전 상태를 확인하거나, 직접 운영하는 서버를 통해 외부에서도 확인할 수 있습니다.", 108);
     }
 
     private void listPhone(final SharedPreferences sp, final Context ctx) {
         boolean on = sp.getBoolean("remote", false), stop = sp.getBoolean("remoteStop", false), allow = sp.getBoolean("allowChanges", true);
-        check("Status page", on ? "For any phone or computer on the car's Wi-Fi" : "Off: nothing listens", on, new Runnable() { public void run() {
+        check("상태 페이지", on ? "차량 Wi-Fi에 연결된 휴대전화 또는 컴퓨터에서 확인할 수 있습니다." : "꺼짐: 접속을 받지 않습니다.", on, new Runnable() { public void run() {
             sp.edit().putBoolean("remote", !sp.getBoolean("remote", false)).apply();
             Remote.apply(ctx);
         } });
-        tick("Let the page stop a charge", stop && !allow ? "Needs \u201cLet Kilowatch change charge settings\u201d on too" : "And start it again with Resume", stop && !allow ? AMBER : DIM, stop, false,
+        tick("원격 페이지에서 충전 중지 허용", stop && !allow ? "필요: \u201cLet Kilowatch change charge settings\u201d on too" : "재개 버튼으로 충전을 다시 시작할 수도 있습니다.", stop && !allow ? AMBER : DIM, stop, false,
             new Runnable() { public void run() { switchRemoteStop(); } });
         String ip = on ? Remote.address() : null, url = "http://" + ip + ":" + Remote.PORT;
-        if (on && ip == null) note("Connect the head unit to your home Wi-Fi (its Wi-Fi client) to use this.", AMBER);
+        if (on && ip == null) note("사용하려면 헤드유닛을 집 Wi-Fi에 연결하세요.", AMBER);
         if (ip != null) {
-            item("Address", url, TEXT, false, true, null);
-            item("PIN: " + Remote.pin(ctx), "Tap for a new one", DIM, false, true, new Runnable() { public void run() { sp.edit().putString("pin", Remote.newPin()).apply(); } });
+            item("주소", url, TEXT, false, true, null);
+            item("PIN: " + Remote.pin(ctx), "눌러서 새 PIN 만들기", DIM, false, true, new Runnable() { public void run() { sp.edit().putString("pin", Remote.newPin()).apply(); } });
             long lv = Remote.lastViewed;
-            item("Last viewed", lv == 0 ? "Not yet" : Format.clock(lv), DIM, false, true, null);
-            if (Remote.lastError != null) note("Error: " + Remote.lastError, AMBER);
+            item("최근 조회", lv == 0 ? "아직 없음" : Format.clock(lv), DIM, false, true, null);
+            if (Remote.lastError != null) note("오류: " + Remote.lastError, AMBER);
         }
         endList();
         float y = 108;
         if (ip != null) {
             if (!url.equals(qrFor)) { qrFor = url; qr = Qr.encode(url.getBytes(), -1); }
             qrCode(c, GL, 78, 236);
-            y = guide("Scan, then enter the PIN.", 356) + 20;
+            y = guide("QR 코드를 스캔한 뒤 PIN을 입력하세요.", 356) + 20;
         }
         guide(ip != null ? "The head unit's Wi-Fi can make wireless CarPlay drop every 1\u20132 minutes." : "Uses the head unit's Wi-Fi, which can make wireless CarPlay drop every 1\u20132 minutes. Works only while the head unit is awake.", y);
     }
 
     private void listMqtt(final SharedPreferences sp, final Context ctx) {
         boolean on = sp.getBoolean("mqtt", false), bad = HomeAssistant.state.startsWith("error");
-        tick("Send to Home Assistant", on ? "Status: " + HomeAssistant.state : "Off", on && bad ? AMBER : DIM, on, false, new Runnable() { public void run() {
+        tick("Home Assistant로 전송", on ? "상태: " + HomeAssistant.state : "꺼짐", on && bad ? AMBER : DIM, on, false, new Runnable() { public void run() {
             sp.edit().putBoolean("mqtt", !sp.getBoolean("mqtt", false)).apply();
             HomeAssistant.apply(ctx);
         } });
-        item("Send a test now", HomeAssistant.lastSent > 0 ? "Last sent " + Format.clock(HomeAssistant.lastSent) + ", " + HomeAssistant.lastCount + " values" : "Nothing sent yet", DIM, false, on,
+        item("지금 테스트 전송", HomeAssistant.lastSent > 0 ? "마지막 전송 " + Format.clock(HomeAssistant.lastSent) + ", " + HomeAssistant.lastCount + "개 항목" : "아직 전송되지 않았습니다.", DIM, false, on,
             new Runnable() { public void run() { HomeAssistant.testNow = true; } });
-        heading("Connection (MQTT)");
+        heading("연결 설정(MQTT)");
         for (final String[] x : MQTT) opens(x[0], mqttShown(x), new Runnable() { public void run() { askMqtt(x); } });
         endList();
         guide("Each reading becomes a sensor: battery, power, limits, range, drives, energy and cost. It only publishes: nothing can be changed from there. The last values stay while the car is off.", 108);
@@ -4203,8 +4205,8 @@ final class DashView extends View {
         if (Cloud.linked(ctx)) {
             boolean ok = Cloud.state.startsWith("connected");
             item(Cloud.server(ctx).replaceFirst("^https?://", ""), Cloud.state + (Cloud.lastSent > 0 ? ", last sent " + Format.clock(Cloud.lastSent) : ""), ok ? DIM : AMBER, false, true, null);
-            item("Unlink", null, DIM, false, true, new Runnable() { public void run() { Cloud.unlink(ctx); } });
-        } else opens("Link a server", "Not linked", new Runnable() { public void run() { linkCloud(); } });
+            item("연결 해제", null, DIM, false, true, new Runnable() { public void run() { Cloud.unlink(ctx); } });
+        } else opens("서버 연결", "연결 안 됨", new Runnable() { public void run() { linkCloud(); } });
         endList();
         float y = guide("Status, sessions, drives and backups while you're away, through a Kilowatch server you run yourself. The guide is server/README.md on GitHub.", 108);
         guide("To stop a charge from there, \u201cLet the page stop a charge\u201d and changing settings must be on.", y + 24);
@@ -4214,17 +4216,17 @@ final class DashView extends View {
         final boolean free = !Backups.busy, linked = Cloud.linked(ctx);
         if (Backups.said != null) note(Backups.said, TEXT);
         heading("USB drive");
-        item("Back up to USB", "Holds where your places are: keep it private", DIM, false, free, new Runnable() { public void run() { Backups.toUsb(ctx); } });
-        item("Restore from USB", null, DIM, true, free, new Runnable() { public void run() { Backups.fromUsb(ctx); } });
-        heading("Your server");
-        if (!linked) opens("Link a server", "Then it backs up by itself", new Runnable() { public void run() { section = 4; remotePage = 3; } });
+        item("USB에 백업", "Holds where your places are: keep it private", DIM, false, free, new Runnable() { public void run() { Backups.toUsb(ctx); } });
+        item("USB에서 복원", null, DIM, true, free, new Runnable() { public void run() { Backups.fromUsb(ctx); } });
+        heading("내 서버");
+        if (!linked) opens("서버 연결", "이후 자동으로 백업됩니다.", new Runnable() { public void run() { section = 4; remotePage = 3; } });
         else {
-            check("Send drives and backups by itself", "About once a day, without positions", Cloud.backsUp(ctx), flip("cloudBackup", true));
+            check("주행 기록 및 백업 자동 전송", "위치 정보 없이 하루에 한 번 정도 전송합니다.", Cloud.backsUp(ctx), flip("cloudBackup", true));
             long at = sp.getLong("cloudBackupAt", 0);
             boolean sending = Cloud.backupNow, bad = !sending && !Cloud.backupState.isEmpty();
-            item("Back up now", sending ? "Sending with the next check-in\u2026" : bad ? Cloud.backupState : at == 0 ? "None sent yet" : "Last sent " + Format.day(at) + ", " + Format.clock(at),
+            item("지금 백업", sending ? "Sending with the next check-in\u2026" : bad ? Cloud.backupState : at == 0 ? "아직 백업되지 않았습니다." : "마지막 전송 " + Format.day(at) + ", " + Format.clock(at),
                 bad ? AMBER : DIM, false, free && !sending, new Runnable() { public void run() { Cloud.backupState = ""; Cloud.backupNow = true; } });
-            item("Restore from your server", null, DIM, true, free, new Runnable() { public void run() { Backups.fromServer(ctx); } });
+            item("서버에서 복원", null, DIM, true, free, new Runnable() { public void run() { Backups.fromServer(ctx); } });
         }
         endList();
         float y = guide("Your charges, drives, places and settings in one file. Restoring never deletes a charge or drive.", 108);
@@ -4232,21 +4234,21 @@ final class DashView extends View {
     }
 
     private void listHelp(SharedPreferences sp, final Context ctx, Snapshot s) {
-        opens("What's new", "Kilowatch " + Cloud.version(ctx), new Runnable() { public void run() { newsDue = true; page = 0; } });
-        opens("Support Kilowatch", "It's free and stays free", new Runnable() { public void run() { supportOpen = true; } });
-        heading("Logs for a problem report");
+        opens("새로운 기능", "Kilowatch " + Cloud.version(ctx), new Runnable() { public void run() { newsDue = true; page = 0; } });
+        opens("KiloWatch 후원", "It's free and stays free", new Runnable() { public void run() { supportOpen = true; } });
+        heading("문제 보고용 로그");
         final boolean with = exportDrives;
-        check("Include my drives", "This time only", with, new Runnable() { public void run() { exportDrives = !with; } });
-        item("Save logs to USB", exportMsg != null ? exportMsg : "Shows when you drove and charged, not where", exportMsg != null ? TEXT : DIM, false, true, new Runnable() { public void run() { saveLogs(with); } });
-        heading("Drives");
+        check("주행 기록 포함", "이번에만 적용", with, new Runnable() { public void run() { exportDrives = !with; } });
+        item("로그를 USB에 저장", exportMsg != null ? exportMsg : "주행 및 충전 시각을 표시하지만 위치는 표시하지 않습니다.", exportMsg != null ? TEXT : DIM, false, true, new Runnable() { public void run() { saveLogs(with); } });
+        heading("주행");
         final boolean keep = sp.getBoolean("driveLog", true);
-        check("Keep a drive log", keep ? "Time, distance, energy, places and how you drove" : "Off: new drives aren't kept", keep, new Runnable() { public void run() { forgetAt = 0; flip("driveLog", true).run(); } });
+        check("주행 기록 저장", keep ? "시간, 거리, 에너지, 장소 및 주행 습관" : "꺼짐: 새 주행 기록을 저장하지 않습니다.", keep, new Runnable() { public void run() { forgetAt = 0; flip("driveLog", true).run(); } });
         final int kept = Monitor.drives == null ? 0 : Monitor.drives.history().size();
-        item(forgetSure() ? "Tap again to delete" : "Delete drives", kept == 0 ? "None kept" : kept + (kept == 1 ? " drive kept" : " drives kept"), forgetSure() ? AMBER : DIM, false, kept > 0,
+        item(forgetSure() ? "다시 눌러 삭제" : "주행 기록 삭제", kept == 0 ? "저장된 기록 없음" : kept + (kept == 1 ? "회 주행 저장됨" : "회 주행 저장됨"), forgetSure() ? AMBER : DIM, false, kept > 0,
             new Runnable() { public void run() { tapForget(kept); } });
-        heading("Screen");
+        heading("화면");
         boolean hw = sp.getBoolean("hwDraw", true);
-        check("Hardware drawing", hw ? "Switch it off only if something on screen looks wrong" : "Off: drawn in software, slower", hw, new Runnable() { public void run() { switchHardware(); } });
+        check("하드웨어 그래픽 사용", hw ? "화면이 비정상적으로 표시될 때만 끄세요." : "꺼짐: 소프트웨어로 그려 속도가 느려집니다.", hw, new Runnable() { public void run() { switchHardware(); } });
         for (String l : readings(s)) note(l, DIM);
         endList();
         guide("Open source, by zpoon. Report problems at github.com/zpoon/ gen5w-kilowatch", 108);
@@ -4301,7 +4303,7 @@ final class DashView extends View {
         listY = to;
     }
 
-    private static final String[] REMOTE = { "Page for your phone", "Home Assistant", "Your server" };
+    private static final String[] REMOTE = { "휴대전화용 페이지", "Home Assistant", "내 서버" };
 
     /** a card that opens something: its name, a line under it, how it's set now on the right with an arrow */
     private void openRow(float l, float rr, float t, String name, String line, String now, boolean on, Runnable run) {
@@ -4330,7 +4332,7 @@ final class DashView extends View {
         // would keep, say, "charge only 3-10 AM" at every charger
         if (on && SmartCharge.putBackThenOff(ctx)) return;
         prefs().edit().remove("smartOffAfter").putBoolean("allowChanges", !on).apply();
-        CarWriter.log(ctx, "changes " + (!on ? "allowed" : "off"));
+        CarWriter.log(ctx, "설정 변경 " + (!on ? "허용됨" : "꺼짐"));
     }
 
     private void switchLook() {
@@ -4386,10 +4388,10 @@ final class DashView extends View {
     /** what it's doing now, or that it's still learning; null or empty: nothing to say */
     private static String smartNow(boolean any) {
         String st = SmartCharge.active != null
-            ? "Now: starts " + com.nemesis.kilowatch.core.Habits.clock(SmartCharge.active.startMin) + ", ready by " + Format.clock(SmartCharge.active.ready)
+            ? "현재: 시작 " + com.nemesis.kilowatch.core.Habits.clock(SmartCharge.active.startMin) + ", 완료 예정 " + Format.clock(SmartCharge.active.ready)
                 + " (you usually leave at " + Format.clock(SmartCharge.active.departure) + ")"
             : SmartCharge.status;
-        if ((st == null || st.isEmpty()) && any && !learnedHome) st = "Still learning: the car charges as usual until then.";
+        if ((st == null || st.isEmpty()) && any && !learnedHome) st = "학습 중입니다. 학습이 완료될 때까지 차량은 평소 설정대로 충전합니다.";
         return st;
     }
 
@@ -4405,10 +4407,10 @@ final class DashView extends View {
             float kw = SmartCharge.rate(ctx, name);
             if (i == 0) learnedHome = d.any();
             if (d.total == 0 && Float.isNaN(kw)) continue;
-            String speed = Float.isNaN(kw) ? "charging speed still to learn"
-                : String.format(java.util.Locale.US, i == 0 && !Float.isNaN(SmartCharge.ownKw(ctx)) ? "planned at %.1f kW into the battery" : "about %.1f kW reaches the battery", kw);
-            out.add(name + ": " + (d.any() ? "you usually leave " + com.nemesis.kilowatch.core.Habits.describe(d)
-                : "still learning when you leave (" + d.total + (d.total == 1 ? " departure" : " departures") + " so far, needs 3 on a day)") + " · " + speed + ".");
+            String speed = Float.isNaN(kw) ? "충전 속도 학습 중"
+                : String.format(java.util.Locale.US, i == 0 && !Float.isNaN(SmartCharge.ownKw(ctx)) ? "배터리에 %.1f kW 충전 예정" : "배터리에 약 %.1f kW 충전", kw);
+            out.add(name + ": " + (d.any() ? "평소 출발 시각: " + com.nemesis.kilowatch.core.Habits.describe(d)
+                : "출발 시각 학습 중 (" + d.total + (d.total == 1 ? "회 출발" : "회 출발") + "회 기록됨, 날짜별 3회 필요)") + " · " + speed + ".");
         }
         if (out.isEmpty()) out.add("Nothing yet. Kilowatch notes when you plug in and unplug at your places (save their spots: Plan, Edit, then the place), and learns from about a week of overnight charges.");
         // a usual day out from the first place that has some
@@ -4433,13 +4435,13 @@ final class DashView extends View {
 
     private void askRate(boolean dc) {
         SharedPreferences sp = prefs();
-        if (dc) ask("DC rate, $ per kWh (0.48, or 48 for 48 cents)", num(sp.getFloat("publicRate", 0.48f)), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, rate(sp, "publicRate"));
-        else ask("AC rate, $ per kWh (0.17, or 17 for 17 cents)", num(sp.getFloat("homeRate", 0.17f)), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, rate(sp, "homeRate"));
+        if (dc) ask("급속 충전 요금(원/kWh)", num(sp.getFloat("publicRate", Float.NaN)), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, rate(sp, "publicRate"));
+        else ask("완속 충전 요금(원/kWh)", num(sp.getFloat("homeRate", Float.NaN)), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, rate(sp, "homeRate"));
     }
 
     private void askSize(float now) {
         final String was = String.format(java.util.Locale.US, "%.1f", now);
-        ask("Usable battery size in kWh (empty: from the car)", was, InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL,
+        ask("사용 가능한 배터리 용량(kWh, 비우면 차량 값 사용)", was, InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL,
             new Answer() { public void got(String v) {
                 if (v.equals(was)) return;   // OK without a change
                 Float f = PackSize.parse(v);
@@ -4451,7 +4453,7 @@ final class DashView extends View {
 
     private void switchRemoteStop() {
         prefs().edit().putBoolean("remoteStop", !prefs().getBoolean("remoteStop", false)).apply();
-        CarWriter.log(getContext(), "remote stop " + (prefs().getBoolean("remoteStop", false) ? "allowed" : "off"));
+        CarWriter.log(getContext(), "원격 충전 중지 " + (prefs().getBoolean("remoteStop", false) ? "허용됨" : "꺼짐"));
     }
 
     boolean supportOpen;   // Settings > Help and privacy
@@ -4460,7 +4462,7 @@ final class DashView extends View {
     /** where to support the project: codes for a phone, as the head unit has no browser to open them in */
     boolean powerOpen;              // Plan > V2L and Utility Mode
     private int v2lTo;              // the V2L limit chosen, not sent yet (0: the car's)
-    private long utilityArmed;      // "Turn on" tapped once: a second tap within 5 s sends it
+    private long utilityArmed;      // "켜기" tapped once: a second tap within 5 s sends it
 
     /** power taken from the car while it stands (core/CarPower): each is sent on its own button, nothing by itself */
     private void powerSheet(final Snapshot s) {
@@ -4470,40 +4472,40 @@ final class DashView extends View {
         hit(-E / 2, 0, lw - E / 2, H, null);
         r.set(420, 44, 1500, 676); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(420, 44, 1500, 676);
-        text("Power from the car", 468, 112, 36, TEXT, light, Paint.Align.LEFT);
+        text("차량 전력 사용", 468, 112, 36, TEXT, light, Paint.Align.LEFT);
 
-        text("V2L stops at", 468, 182, 30, TEXT, regular, Paint.Align.LEFT);
-        text("Whatever is plugged into the car is cut off", 468, 218, 26, DIM, regular, Paint.Align.LEFT);
-        text("at this battery level.", 468, 250, 26, DIM, regular, Paint.Align.LEFT);
+        text("V2L 종료 배터리 잔량", 468, 182, 30, TEXT, regular, Paint.Align.LEFT);
+        text("연결된 외부 기기의 전원이 차단됩니다", 468, 218, 26, DIM, regular, Paint.Align.LEFT);
+        text("이 배터리 잔량에서 종료됩니다.", 468, 250, 26, DIM, regular, Paint.Align.LEFT);
         String no = CarPower.limitBlocked(s, ok);
         final int now = s == null ? -1 : s.v2lStopSoc, to = v2lTo > 0 ? v2lTo : now;
         if (no == null) {
             stepper(1130, 206, to + "%", 100, new Runnable() { public void run() { v2lTo = Math.max(CarPower.MIN, (to - 1) / CarPower.STEP * CarPower.STEP); } },
                 new Runnable() { public void run() { v2lTo = Math.min(CarPower.MAX, (to / CarPower.STEP + 1) * CarPower.STEP); } });
-            button("Send", 1290, 174, 1460, 238, to != now, to != now, new Runnable() { public void run() {
+            button("전송", 1290, 174, 1460, 238, to != now, to != now, new Runnable() { public void run() {
                 powerOpen = false;
-                DashView.this.run("V2L limit", new Task() { public List<String> run() { return one(CarWriter.v2lLimit(ctx, to)); } });
+                DashView.this.run("V2L 한도", new Task() { public List<String> run() { return one(CarWriter.v2lLimit(ctx, to)); } });
             } });
         }
         String note = no != null ? no : CarPower.limitNote(s, to);
         if (!note.isEmpty()) text(note, 468, 294, 24, AMBER, regular, Paint.Align.LEFT);
 
         p.setColor(0xFF1E2731); thin(468, 326, 1460, 327);
-        text("Utility Mode", 468, 388, 30, TEXT, regular, Paint.Align.LEFT);
-        text("Runs the climate, lights and audio from the main battery while parked.", 468, 424, 26, DIM, regular, Paint.Align.LEFT);
-        text("The car can't be driven, and sets its parking brake.", 468, 456, 26, DIM, regular, Paint.Align.LEFT);
-        text("Only the car's power button ends it.", 468, 488, 26, DIM, regular, Paint.Align.LEFT);
+        text("유틸리티 모드", 468, 388, 30, TEXT, regular, Paint.Align.LEFT);
+        text("주차 중 구동용 배터리로 공조, 조명 및 오디오를 작동합니다.", 468, 424, 26, DIM, regular, Paint.Align.LEFT);
+        text("차량을 주행할 수 없으며 주차 브레이크가 작동합니다.", 468, 456, 26, DIM, regular, Paint.Align.LEFT);
+        text("차량 전원 버튼을 눌러야 종료됩니다.", 468, 488, 26, DIM, regular, Paint.Align.LEFT);
         no = CarPower.utilityBlocked(s, ok);
         boolean on = s != null && s.utility, armed = no == null && SystemClock.uptimeMillis() - utilityArmed < 5000 && utilityArmed > 0;
-        text(on ? "On" : no != null ? no : armed ? "Sure? Tap again to turn it on." : "Uses the battery until you end it.", 468, 536, 24, on ? CYAN : no != null || armed ? AMBER : GREY, regular, Paint.Align.LEFT);
-        if (!on) button(armed ? "Tap again" : "Turn on", 1250, 500, 1460, 564, armed, no == null, new Runnable() { public void run() {
+        text(on ? "켜짐" : no != null ? no : armed ? "확실합니까? 다시 누르면 켜집니다." : "직접 종료할 때까지 구동용 배터리를 사용합니다.", 468, 536, 24, on ? CYAN : no != null || armed ? AMBER : GREY, regular, Paint.Align.LEFT);
+        if (!on) button(armed ? "다시 누르기" : "켜기", 1250, 500, 1460, 564, armed, no == null, new Runnable() { public void run() {
             long t = SystemClock.uptimeMillis();
             if (utilityArmed == 0 || t - utilityArmed >= 5000) { utilityArmed = t; return; }
             utilityArmed = 0;
             powerOpen = false;
-            DashView.this.run("Utility Mode", new Task() { public List<String> run() { return one(CarWriter.utility(ctx)); } });
+            DashView.this.run("유틸리티 모드", new Task() { public List<String> run() { return one(CarWriter.utility(ctx)); } });
         } });
-        button("Done", 1290, 592, 1460, 656, true, true, new Runnable() { public void run() { powerOpen = false; } });
+        button("완료", 1290, 592, 1460, 656, true, true, new Runnable() { public void run() { powerOpen = false; } });
     }
 
     private void supportSheet() {
@@ -4511,7 +4513,7 @@ final class DashView extends View {
         hit(-E / 2, 0, lw - E / 2, H, null);
         r.set(420, 60, 1500, 660); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(420, 60, 1500, 660);
-        text("Support Kilowatch", 468, 128, 36, TEXT, light, Paint.Align.LEFT);
+        text("KiloWatch 후원", 468, 128, 36, TEXT, light, Paint.Align.LEFT);
         text("It's free and stays free. If it's useful to you, you can chip in here. Thank you!", 468, 170, 26, DIM, regular, Paint.Align.LEFT);
         if (koFi == null) {
             koFi = Qr.encode("https://ko-fi.com/zpoon".getBytes(), -1);
@@ -4524,8 +4526,8 @@ final class DashView extends View {
             text(w[i][0], x, 512, 30, TEXT, regular, Paint.Align.CENTER);
             text(w[i][1], x, 548, 26, CYAN, regular, Paint.Align.CENTER);
         }
-        text("Scan with your phone", 468, 626, 24, GREY, regular, Paint.Align.LEFT);
-        button("Done", 1290, 580, 1460, 644, true, true, new Runnable() { public void run() { supportOpen = false; } });
+        text("휴대전화로 스캔", 468, 626, 24, GREY, regular, Paint.Align.LEFT);
+        button("완료", 1290, 580, 1460, 644, true, true, new Runnable() { public void run() { supportOpen = false; } });
     }
 
     private float[] qrAt;   // pixel mode: where the page's code goes, on the screen
@@ -4581,22 +4583,22 @@ final class DashView extends View {
         hit(-E / 2, 0, lw - E / 2, H, null);
         r.set(420, 130, 1500, 590); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(420, 130, 1500, 590);
-        text("Restore this backup?", 468, 198, 36, TEXT, light, Paint.Align.LEFT);
-        text("From " + Backups.foundOn + ", made " + Format.day(b.made) + ", " + Format.clock(b.made), 468, 242, 26, DIM, regular, Paint.Align.LEFT);
-        String[][] w = { { String.valueOf(b.count(Sessions.LOG)), "charges" }, { String.valueOf(b.count(Drives.LOG)), "drives" }, { String.valueOf(b.places()), "places" } };
+        text("이 백업을 복원할까요?", 468, 198, 36, TEXT, light, Paint.Align.LEFT);
+        text("백업 위치: " + Backups.foundOn + ", made " + Format.day(b.made) + ", " + Format.clock(b.made), 468, 242, 26, DIM, regular, Paint.Align.LEFT);
+        String[][] w = { { String.valueOf(b.count(Sessions.LOG)), "회 충전" }, { String.valueOf(b.count(Drives.LOG)), "회 주행" }, { String.valueOf(b.places()), "개 장소" } };
         for (int i = 0; i < 3; i++) {
             float x = 468 + i * 240;
             text(w[i][0], x, 324, 48, TEXT, light, Paint.Align.LEFT);
             text(w[i][1], x, 358, 26, DIM, regular, Paint.Align.LEFT);
         }
         wrap("History: adds the charges and drives this car doesn't have. With settings: your places, presets, prices and choices become the backup's.", 468, 412, 990, 26, DIM);
-        button("Cancel", 468, 502, 650, 566, false, true, new Runnable() { public void run() { Backups.found = null; Backups.said = null; } });
-        button("History only", 880, 502, 1110, 566, false, true, new Runnable() { public void run() { Backups.restore(ctx, false); } });
-        button("History and settings", 1126, 502, 1460, 566, true, true, new Runnable() { public void run() { Backups.restore(ctx, true); } });
+        button("취소", 468, 502, 650, 566, false, true, new Runnable() { public void run() { Backups.found = null; Backups.said = null; } });
+        button("기록만 복원", 880, 502, 1110, 566, false, true, new Runnable() { public void run() { Backups.restore(ctx, false); } });
+        button("기록 및 설정 복원", 1126, 502, 1460, 566, true, true, new Runnable() { public void run() { Backups.restore(ctx, true); } });
     }
 
     private boolean exportDrives;
-    private long forgetAt;   // "Delete drives" tapped once, and when
+    private long forgetAt;   // "주행 기록 삭제" tapped once, and when
 
     /** the log, the drive under way, and the copies the NEMESIS package keeps for updates (its root service: svc/star-wheel.sh) */
     private void forgetDrives(Context ctx, int n) {
@@ -4605,7 +4607,7 @@ final class DashView extends View {
         if (!StarKey.hmgApi()) new Monitor.FileStore(ctx.getFilesDir()).write("forget-drives", System.currentTimeMillis() + "\n");
         // the owner's server deletes them too, with the backups they're in
         if (Cloud.linked(ctx)) prefs().edit().putBoolean("cloudForget", true).putLong("cloudDrivesUpTo", 0).putLong("cloudBackupAt", 0).apply();
-        show("Drives deleted", one(n + (n == 1 ? " drive" : " drives") + " deleted" + (Cloud.linked(ctx) ? ", on your server too" : "") + ". Backups on USB stay."), 5000);
+        show("주행 기록 삭제됨", one(n + (n == 1 ? "회 주행" : "회 주행") + " 삭제됨" + (Cloud.linked(ctx) ? ", 서버에서도 삭제됨" : "") + ". USB 백업 파일은 유지됩니다."), 5000);
     }
 
     private void saveLogs(final boolean with) {
@@ -4614,7 +4616,7 @@ final class DashView extends View {
         exportDrives = false;   // asked for each time
     }
 
-    /** "Delete drives": the first tap asks, the second within 6 s does it */
+    /** "주행 기록 삭제": the first tap asks, the second within 6 s does it */
     private boolean forgetSure() { return forgetAt > 0 && SystemClock.uptimeMillis() - forgetAt < 6000; }
 
     private void tapForget(int kept) {
@@ -4639,7 +4641,7 @@ final class DashView extends View {
                 + ") \u00b7 derating " + raw(s, "BCM_VCMS_CHGPWRDERATING")),
             "GPS: " + (ga == Long.MAX_VALUE ? Monitor.gps : "last position " + (ga < 60000 ? ga / 1000 + " s" : ga / 60000 + " min") + " ago"
                 + (Monitor.gps.startsWith("the head") || Monitor.gps.startsWith("no GPS") ? " \u00b7 " + Monitor.gps : "")),
-            "Reading the car: " + (Monitor.status == null ? "not yet" : Monitor.status) + (s == null ? "" : " \u00b7 " + s.raw.size() + " values"),
+            "Reading the car: " + (Monitor.status == null ? "not yet" : Monitor.status) + (s == null ? "" : " \u00b7 " + s.raw.size() + "개 항목"),
         };
     }
 
@@ -4650,9 +4652,9 @@ final class DashView extends View {
 
     private void linkCloud() {
         final Context ctx = getContext();
-        ask("Your server's address, with :8080 at the end", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, new Answer() {
+        ask("서버 주소를 입력하세요(:8080 포함)", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, new Answer() {
             public void got(final String url) {
-                ask("Code from the web page (Link a car)", "", InputType.TYPE_CLASS_NUMBER, new Answer() {
+                ask("웹페이지의 연결 코드(차량 연결)", "", InputType.TYPE_CLASS_NUMBER, new Answer() {
                     public void got(final String code) {
                         Cloud.state = "linking\u2026";
                         new Thread(new Runnable() { public void run() {
@@ -4667,8 +4669,12 @@ final class DashView extends View {
 
     private Answer rate(final SharedPreferences sp, final String key) {
         return new Answer() { public void got(String v) {
-            float f = TimeOfUse.typedRate(v);
-            if (!Float.isNaN(f)) { sp.edit().putFloat(key, f).apply(); Monitor.sessions(getContext()); }
+            if (v == null || v.trim().isEmpty()) sp.edit().remove(key).apply();
+            else {
+                float f = TimeOfUse.typedRate(v);
+                if (!Float.isNaN(f)) sp.edit().putFloat(key, f).apply(); else return;
+            }
+            Monitor.sessions(getContext());
         } };
     }
 
@@ -4677,14 +4683,14 @@ final class DashView extends View {
         hit(-E / 2, 0, lw - E / 2, H, new Runnable() { public void run() { Monitor.awaySession = null; } });
         r.set(560, 120, 1360, 600); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(560, 120, 1360, 600);
-        text("While the car was off", 600, 184, 34, TEXT, light, Paint.Align.LEFT);
+        text("차량 전원이 꺼져 있을 때", 600, 184, 34, TEXT, light, Paint.Align.LEFT);
         text(Format.day(a.start) + " " + Format.clock(a.start) + " – " + Format.clock(a.end), 600, 220, 26, DIM, regular, Paint.Align.LEFT);
         text(Format.pct(a.soc0) + "% → " + Format.pct(a.soc1) + "%", 600, 310, 56, CYAN, light, Paint.Align.LEFT);
-        text("about " + Format.num(a.kwh, 1) + " kWh · about " + Format.money(a.cost), 600, 366, 30, TEXT, regular, Paint.Align.LEFT);
-        if (s != null) text("Range now " + Format.dist(s, s.rangeKm) + " " + Format.unit(s), 600, 406, 26, DIM, regular, Paint.Align.LEFT);
-        wrap("Worked out from the battery level change, as the head unit was suspended while it charged.", 600, 456, 720, 24, GREY);
-        button("History", 984, 512, 1160, 576, false, true, new Runnable() { public void run() { Monitor.awaySession = null; page = 2; session = null; drive = null; trip = null; showDrives = false; } });
-        button("OK", 1176, 512, 1320, 576, true, true, new Runnable() { public void run() { Monitor.awaySession = null; } });
+        text("약 " + Format.num(a.kwh, 1) + " kWh · about " + Format.money(a.cost), 600, 366, 30, TEXT, regular, Paint.Align.LEFT);
+        if (s != null) text("현재 주행 가능 거리 " + Format.dist(s, s.rangeKm) + " " + Format.unit(s), 600, 406, 26, DIM, regular, Paint.Align.LEFT);
+        wrap("차량 화면이 절전 상태에서 충전되어 배터리 잔량 변화로 계산한 값입니다.", 600, 456, 720, 24, GREY);
+        button("기록", 984, 512, 1160, 576, false, true, new Runnable() { public void run() { Monitor.awaySession = null; page = 2; session = null; drive = null; trip = null; showDrives = false; } });
+        button("확인", 1176, 512, 1320, 576, true, true, new Runnable() { public void run() { Monitor.awaySession = null; } });
     }
 
     /** the What's new card: once after an update (WhatsNew), or from Settings > Help */
@@ -4710,14 +4716,14 @@ final class DashView extends View {
         float top = Math.max(16, (H - (250 + h)) / 2), bottom = Math.min(H - 16, top + 250 + h);
         r.set(480, top, 1440, bottom); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(480, top, 1440, bottom);
-        text("What's new", 520, top + 64, 34, TEXT, light, Paint.Align.LEFT);
+        text("새로운 기능", 520, top + 64, 34, TEXT, light, Paint.Align.LEFT);
         text("Kilowatch " + Cloud.version(getContext()), 520, top + 100, 26, DIM, regular, Paint.Align.LEFT);
         float y = top + 150;
         for (String line : WhatsNew.LINES) {
             p.setColor(CYAN); c.drawCircle(530, y - 7, 4, p);
             y = wrap(line, 548, y, 850, 26, TEXT) + 8;
         }
-        button("OK", 1230, bottom - 84, 1400, bottom - 20, true, true, done);
+        button("확인", 1230, bottom - 84, 1400, bottom - 20, true, true, done);
     }
 
     // ---------------------------------------------------------------- touch
@@ -4823,7 +4829,7 @@ final class DashView extends View {
         ask(NONE);
         if (s == null || popupBusy) return false;
         final Changes ch = Changes.between(ChargePlan.fromCar(s), want);
-        if (ch.none()) { show(title, one(ch.skipped.isEmpty() ? "The car already has it." : "Not sent: " + ch.skipped.get(0) + "."), 5000); return false; }
+        if (ch.none()) { show(title, one(ch.skipped.isEmpty() ? "차량에 이미 적용되어 있습니다." : "전송하지 않음: " + ch.skipped.get(0) + "."), 5000); return false; }
         final Context ctx = getContext();
         run(title, new Task() { public List<String> run() { return CarWriter.send(ctx, new HevSource(), ch); } });
         return true;
@@ -4833,16 +4839,16 @@ final class DashView extends View {
     private void setLimit(int to) {
         Snapshot s = Monitor.latest;
         if (s == null || to < 0) return;
-        if (to < com.nemesis.kilowatch.core.ReadyBy.lowest(s.soc) || to <= s.soc) { ask(NONE); show("Limit " + to + "%", one("Not sent: the battery is past that by now."), 5000); return; }
+        if (to < com.nemesis.kilowatch.core.ReadyBy.lowest(s.soc) || to <= s.soc) { ask(NONE); show("한도 " + to + "%", one("전송하지 않음: 배터리 잔량이 이미 설정값을 넘었습니다."), 5000); return; }
         ChargePlan want = new ChargePlan();
         if (s.fast) want.dcLimit = to; else want.acLimit = to;
-        if (sendLive("Limit " + to + "%", want)) { limitSent = to; limitSentAt = SystemClock.uptimeMillis(); }
+        if (sendLive("한도 " + to + "%", want)) { limitSent = to; limitSentAt = SystemClock.uptimeMillis(); }
     }
 
     private void setSpeed(int k) {
         ChargePlan want = new ChargePlan();
         want.current = k;
-        if (sendLive(ChargePlan.CURRENT[k] + " current", want)) { speedSent = k; speedSentAt = SystemClock.uptimeMillis(); }
+        if (sendLive(ChargePlan.CURRENT[k] + " 전류", want)) { speedSent = k; speedSentAt = SystemClock.uptimeMillis(); }
     }
 
     /** the AC current setting, or the one just sent while the car hasn't said it yet; -1: not known */
@@ -4861,29 +4867,29 @@ final class DashView extends View {
         float is = s.targetForState(), per = perPct(s), t = roomy ? 426 : 474, b = roomy ? 500 : 558, y0 = roomy ? 286 : 300;
         Runnable no = new Runnable() { public void run() { ask(NONE); } };
         if (ask == SPEED) {
-            text("Charging current", l, y0, 28, DIM, regular, Paint.Align.LEFT);
+            text("충전 전류", l, y0, 28, DIM, regular, Paint.Align.LEFT);
             float w = (rr - l - 20) / 3, y = roomy ? 314 : 332;
             for (int i = 0; i < 3; i++) {
                 final int k = i, now = speedNow(s);
                 chip(ChargePlan.CURRENT[i], l + i * (w + 10), y, l + i * (w + 10) + w, y + (roomy ? 72 : 84), now == i, new Runnable() { public void run() { if (k == now) ask(NONE); else setSpeed(k); } });
             }
-            button("Cancel", l, t, l + 150, b, false, true, no);
+            button("취소", l, t, l + 150, b, false, true, no);
             wayBack = no;
             return;
         }
         if (ask == TIME) {
-            text("Ready by", l, y0, 28, DIM, regular, Paint.Align.LEFT);
+            text("완료 예정 시각", l, y0, 28, DIM, regular, Paint.Align.LEFT);
             stepper(rr - 143, y0 - 10, Format.clock(readyAt), 150, new Runnable() { public void run() { stepReady(-1); } }, new Runnable() { public void run() { stepReady(1); } });
         } else {
-            text("New limit", l, y0, 28, DIM, regular, Paint.Align.LEFT);
+            text("새 충전 한도", l, y0, 28, DIM, regular, Paint.Align.LEFT);
             text(to + "%", rr, y0 + 7, 56, TEXT, light, Paint.Align.RIGHT);
         }
         hair(l, rr, roomy ? 312 : 334);
-        item(ask == TIME ? "Limit" : "Done", ask == TIME ? to + "%" : Float.isNaN(per) ? Format.DASH : "about " + Format.clock(com.nemesis.kilowatch.core.ReadyBy.at(s.time, s.soc, per, to)), l, rr, roomy ? 345 : 372, roomy ? 13 : 18, null);
-        item("Range", Float.isNaN(s.rangeAtTargetKm) || is <= 0 ? Format.DASH : Format.dist(s, s.rangeAtTargetKm / is * to) + " " + Format.unit(s), l, rr, roomy ? 391 : 428, roomy ? 13 : 18, null);
+        item(ask == TIME ? "한도" : "완료", ask == TIME ? to + "%" : Float.isNaN(per) ? Format.DASH : "약 " + Format.clock(com.nemesis.kilowatch.core.ReadyBy.at(s.time, s.soc, per, to)), l, rr, roomy ? 345 : 372, roomy ? 13 : 18, null);
+        item("주행 가능 거리", Float.isNaN(s.rangeAtTargetKm) || is <= 0 ? Format.DASH : Format.dist(s, s.rangeAtTargetKm / is * to) + " " + Format.unit(s), l, rr, roomy ? 391 : 428, roomy ? 13 : 18, null);
         if (limitDrag >= 0) return;
-        button("Cancel", l, t, l + 150, b, false, true, no);
-        button("Set to " + to + "%", l + 166, t, rr, b, to != Math.round(limitNow(s)), to != Math.round(limitNow(s)), new Runnable() { public void run() { setLimit(to); } });
+        button("취소", l, t, l + 150, b, false, true, no);
+        button("다음으로 설정 " + to + "%", l + 166, t, rr, b, to != Math.round(limitNow(s)), to != Math.round(limitNow(s)), new Runnable() { public void run() { setLimit(to); } });
         wayBack = no;
     }
 
