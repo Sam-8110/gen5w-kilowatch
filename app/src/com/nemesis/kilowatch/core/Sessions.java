@@ -653,7 +653,8 @@ public final class Sessions {
         for (Session x : history()) {
             c.setTimeInMillis(x.end);
             if (c.get(java.util.Calendar.MONTH) != m || c.get(java.util.Calendar.YEAR) != y) continue;
-            kwh += x.kwh; cost += x.cost;
+            kwh += x.kwh;
+            if ("KRW".equals(x.currency)) cost += x.cost;  // legacy/unknown currency is never mixed into a KRW total
             free += x.freeKwh;
         }
         return new float[] { kwh, cost, free };
