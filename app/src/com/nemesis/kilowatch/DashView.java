@@ -1499,7 +1499,7 @@ final class DashView extends View {
             text(fitW(pl.name, cw - 44, 28), x + 20, y + (n <= 3 ? 48 : 35), 28, TEXT, medium, Paint.Align.LEFT);
             String rate = pl.tou.on ? touTag(pl) : Float.isNaN(pl.rate) ? "" : " · " + rateText(pl.rate);
             if (n > 3) rate = rate.replace("/kWh", "");   // no room, and the sum says it
-            text(fitW("AC " + pct(pl.acLimit) + (rate.isEmpty() && n <= 3 ? " · " + cur(pl.current) + " 전류" : rate) + (auto ? " · 자동" : ""), cw - 32, 26), x + 20, y + (n <= 3 ? 86 : 66), 26, DIM, regular, Paint.Align.LEFT);
+            text(fitW("완속 " + pct(pl.acLimit) + (rate.isEmpty() && n <= 3 ? " · " + cur(pl.current) + " 전류" : rate) + (auto ? " · 자동" : ""), cw - 32, 26), x + 20, y + (n <= 3 ? 86 : 66), 26, DIM, regular, Paint.Align.LEFT);
             if (planEdit) { editable(x, y, x + cw, y + ch); pencil(x + cw - 26, y + 26, CYAN); }
             hit(x, y, x + cw, y + ch, new Runnable() { public void run() {
                 if (planEdit) { editPlace(k); editing = true; } else open(car, pl);
@@ -2783,7 +2783,7 @@ final class DashView extends View {
             418, 132, 24, DIM, regular, Paint.Align.LEFT);
         float tr = 1580;
         if (t.warm && t.departure > 0)
-            tr = tile(tr, ChargePlan.tempOk(t.warmTemp) ? ChargePlan.temp(t.warmTemp, f) : "켜짐", t.defrost ? "예열 · 성에 제거" : "warm-up", AMBER);
+            tr = tile(tr, ChargePlan.tempOk(t.warmTemp) ? ChargePlan.temp(t.warmTemp, f) : "켜짐", t.defrost ? "예열 · 성에 제거" : "예열", AMBER);
         tr = tile(tr, t.start < 0 ? "None" : t.target + "%", t.start < 0 ? "오늘 밤 충전" : t.target < t.limit ? "오늘 밤 한도 (" + t.limit + "%)" : "설정 한도", GREEN);
         if (t.departure > 0 && full[0] - full[1] >= 10 * 60000L)
             tile(tr, com.nemesis.kilowatch.core.Tonight.span(full[0] - full[1]), "less waiting", CYAN);
@@ -3723,7 +3723,7 @@ final class DashView extends View {
         // rows only for what is known
         float y = 394;
         if (x.wallKwh > x.kwh) {   // what the cost is for
-            line("From the wall", "약 " + Format.num(x.wallKwh, 1) + " kWh", y, TEXT); y += 43;
+            line("외부 전원에서 공급", "약 " + Format.num(x.wallKwh, 1) + " kWh", y, TEXT); y += 43;
         }
         if (!Float.isNaN(x.touRate) && x.touKwh >= 0.05f) {
             line(x.touRate <= 0 ? "무료 시간" : "시간대별 요금", Format.num(x.touKwh, 1) + " kWh" + (x.touRate <= 0 ? "" : (x.touMixed ? ", 평균 " + rateText(Math.round(x.touRate * 100) / 100f) : " · " + rateText(x.touRate))), y, x.touRate <= 0 ? GREEN : TEXT); y += 43;
@@ -4146,8 +4146,8 @@ final class DashView extends View {
 
     private void listRemote(SharedPreferences sp, Context ctx) {
         String[] now = {
-            sp.getBoolean("remote", false) ? "켜짐" + (sp.getBoolean("remoteStop", false) ? ", can stop a charge" : "") : "Off",
-            sp.getBoolean("mqtt", false) ? "꺼짐".equals(HomeAssistant.state) ? "켜짐" : "On: " + HomeAssistant.state : "Off",
+            sp.getBoolean("remote", false) ? "켜짐" + (sp.getBoolean("remoteStop", false) ? ", 충전 중지 가능" : "") : "꺼짐",
+            sp.getBoolean("mqtt", false) ? "off".equals(HomeAssistant.state) ? "켜짐" : "켜짐: " + HomeAssistant.state : "꺼짐",
             Cloud.linked(ctx) ? "Linked: " + Cloud.state : "Not linked",
         };
         for (int i = 0; i < REMOTE.length; i++) {
@@ -4187,7 +4187,7 @@ final class DashView extends View {
 
     private void listMqtt(final SharedPreferences sp, final Context ctx) {
         boolean on = sp.getBoolean("mqtt", false), bad = HomeAssistant.state.startsWith("error");
-        tick("Home Assistant로 전송", on ? "Status: " + HomeAssistant.state : "Off", on && bad ? AMBER : DIM, on, false, new Runnable() { public void run() {
+        tick("Home Assistant로 전송", on ? "Status: " + HomeAssistant.state : "꺼짐", on && bad ? AMBER : DIM, on, false, new Runnable() { public void run() {
             sp.edit().putBoolean("mqtt", !sp.getBoolean("mqtt", false)).apply();
             HomeAssistant.apply(ctx);
         } });
@@ -4495,7 +4495,7 @@ final class DashView extends View {
         text("차량 전원 버튼을 눌러야 종료됩니다.", 468, 488, 26, DIM, regular, Paint.Align.LEFT);
         no = CarPower.utilityBlocked(s, ok);
         boolean on = s != null && s.utility, armed = no == null && SystemClock.uptimeMillis() - utilityArmed < 5000 && utilityArmed > 0;
-        text(on ? "켜짐" : no != null ? no : armed ? "Sure? Tap again to turn it on." : "Uses the battery until you end it.", 468, 536, 24, on ? CYAN : no != null || armed ? AMBER : GREY, regular, Paint.Align.LEFT);
+        text(on ? "켜짐" : no != null ? no : armed ? "확실합니까? 다시 누르면 켜집니다." : "직접 종료할 때까지 구동용 배터리를 사용합니다.", 468, 536, 24, on ? CYAN : no != null || armed ? AMBER : GREY, regular, Paint.Align.LEFT);
         if (!on) button(armed ? "다시 누르기" : "켜기", 1250, 500, 1460, 564, armed, no == null, new Runnable() { public void run() {
             long t = SystemClock.uptimeMillis();
             if (utilityArmed == 0 || t - utilityArmed >= 5000) { utilityArmed = t; return; }
@@ -4582,7 +4582,7 @@ final class DashView extends View {
         r.set(420, 130, 1500, 590); p.setColor(0xFF0F171F); c.drawRoundRect(r, 18, 18, p);
         card(420, 130, 1500, 590);
         text("이 백업을 복원할까요?", 468, 198, 36, TEXT, light, Paint.Align.LEFT);
-        text("From " + Backups.foundOn + ", made " + Format.day(b.made) + ", " + Format.clock(b.made), 468, 242, 26, DIM, regular, Paint.Align.LEFT);
+        text("백업 위치: " + Backups.foundOn + ", made " + Format.day(b.made) + ", " + Format.clock(b.made), 468, 242, 26, DIM, regular, Paint.Align.LEFT);
         String[][] w = { { String.valueOf(b.count(Sessions.LOG)), "회 충전" }, { String.valueOf(b.count(Drives.LOG)), "회 주행" }, { String.valueOf(b.places()), "개 장소" } };
         for (int i = 0; i < 3; i++) {
             float x = 468 + i * 240;
