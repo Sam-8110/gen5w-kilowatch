@@ -2867,14 +2867,14 @@ final class DashView extends View {
         // in words
         float y = 552;
         if (t.departure > 0) {
-            text("On its own the battery waits " + com.nemesis.kilowatch.core.Tonight.span(full[0]) + " · " + t.limit + "% before you leave; "
-                + (t.start < 0 ? "tonight it doesn't charge at all." : "with Smart charging, " + com.nemesis.kilowatch.core.Tonight.span(full[1]) + " · " + t.target + "%."),
+            text("배터리는 출발 전까지 " + com.nemesis.kilowatch.core.Tonight.span(full[0]) + " · " + t.limit + "% before you leave; "
+                + (t.start < 0 ? "오늘 밤에는 충전하지 않습니다." : "스마트 충전으로 " + com.nemesis.kilowatch.core.Tonight.span(full[1]) + " · " + t.target + "%."),
                 340, y, 24, TEXT, regular, Paint.Align.LEFT);
             y += 30;
         }
         StringBuilder b = new StringBuilder();
-        if (t.jit && t.start > 0) b.append("Charging about ").append(Format.clock(t.start)).append("\u2013").append(Format.clock(t.end)).append(". ");
-        b.append("Your own settings go back when you unplug.");
+        if (t.jit && t.start > 0) b.append("예상 충전 시간 ").append(Format.clock(t.start)).append("\u2013").append(Format.clock(t.end)).append(". ");
+        b.append("케이블을 분리하면 기존 설정으로 돌아갑니다.");
         if (t.kwGuess) b.append(String.format(java.util.Locale.US, " Times assume %.1f kW until %s's speed is learned.", t.kw, t.where));
         text(b.toString(), 340, y, 24, DIM, regular, Paint.Align.LEFT);
     }
@@ -4167,13 +4167,13 @@ final class DashView extends View {
         tick("원격 페이지에서 충전 중지 허용", stop && !allow ? "필요: \u201cLet Kilowatch change charge settings\u201d on too" : "재개 버튼으로 충전을 다시 시작할 수도 있습니다.", stop && !allow ? AMBER : DIM, stop, false,
             new Runnable() { public void run() { switchRemoteStop(); } });
         String ip = on ? Remote.address() : null, url = "http://" + ip + ":" + Remote.PORT;
-        if (on && ip == null) note("Connect the head unit to your home Wi-Fi (its Wi-Fi client) to use this.", AMBER);
+        if (on && ip == null) note("사용하려면 헤드유닛을 집 Wi-Fi에 연결하세요.", AMBER);
         if (ip != null) {
             item("주소", url, TEXT, false, true, null);
-            item("PIN: " + Remote.pin(ctx), "Tap for a new one", DIM, false, true, new Runnable() { public void run() { sp.edit().putString("pin", Remote.newPin()).apply(); } });
+            item("PIN: " + Remote.pin(ctx), "눌러서 새 PIN 만들기", DIM, false, true, new Runnable() { public void run() { sp.edit().putString("pin", Remote.newPin()).apply(); } });
             long lv = Remote.lastViewed;
             item("최근 조회", lv == 0 ? "아직 없음" : Format.clock(lv), DIM, false, true, null);
-            if (Remote.lastError != null) note("Error: " + Remote.lastError, AMBER);
+            if (Remote.lastError != null) note("오류: " + Remote.lastError, AMBER);
         }
         endList();
         float y = 108;
