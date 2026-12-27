@@ -37,7 +37,7 @@ public final class ChargePlan {
 
     /** "72°F" or "22°C" / "22.5°C"; "car's" when not a coded temperature */
     public static String temp(int raw, boolean f) {
-        if (!tempOk(raw)) return "car's";
+        if (!tempOk(raw)) return "차량 설정";
         int half = 30 + raw - 2;   // 15.0 °C at 2, in halves
         return (half / 2) + (half % 2 == 1 ? ".5" : "") + "°C";
     }
