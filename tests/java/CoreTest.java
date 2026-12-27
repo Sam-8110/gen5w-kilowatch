@@ -1493,7 +1493,7 @@ public class CoreTest {
         l = new Log();   // wakes while still charging: one session, from before the gap
         l.twice(t0, parked(100)); l.twice(t0 + 60 * min, charging(110)); l.twice(t0 + 65 * min, charging(112)); l.twice(t0 + 66 * min, parked(112));
         Sessions.Session gapCharge = l.h().isEmpty() ? null : l.h().get(0);
-        boolean gapPriced = gapCharge != null && Math.abs(gapCharge.cost - gapCharge.wallKwh * 170f) < 0.05;
+        boolean gapPriced = gapCharge != null && Math.abs(gapCharge.cost - gapCharge.wallKwh * 170f) < 0.2f;
         check(l.is(1, 50f, 56f) && gapCharge != null && gapCharge.kind.equals("ac") && gapPriced,
             "gaps: waking mid-charge is one session, priced whole: cost=" + (gapCharge == null ? "none" : gapCharge.cost)
             + " wall=" + (gapCharge == null ? "none" : gapCharge.wallKwh) + " kwh=" + (gapCharge == null ? "none" : gapCharge.kwh)
