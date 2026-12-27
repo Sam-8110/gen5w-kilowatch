@@ -2247,7 +2247,7 @@ final class DashView extends View {
 
     private static String cur(int v) { return v >= 0 && v < 3 ? ChargePlan.CURRENT[v] : Format.DASH; }
 
-    /** a cost per kWh in words: "free" or "$0.17/kWh" */
+    /** kWh당 충전 요금 표시 */
     /** a rate for a text box, always with a decimal point ("0.14") */
     private static String num(float r) {
         return String.format(java.util.Locale.US, Math.round(r * 1000) % 10 == 0 ? "%.2f" : "%.3f", r);
