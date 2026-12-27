@@ -2653,8 +2653,8 @@ final class DashView extends View {
         String base = Float.isNaN(e.rate) ? "완속/급속 요금" : e.rate <= 0 ? "무료" : rateText(e.rate);
         button(base, 1140, 166, 1460, 228, false, true, new Runnable() { public void run() {
             // never an empty box: the head unit's number keys only had a decimal point with one already there (#54)
-            final String was = Float.isNaN(e.rate) ? num(prefs().getFloat("homeRate", Float.NaN)) : num(e.rate);
-            ask("Rate, $ per kWh (0.14, or 14 for 14 cents; 0 = free; empty = your AC/DC rates)", was,
+            final String was = Float.isNaN(e.rate) ? "0" : num(e.rate);
+            ask("kWh당 요금(원, 예: 350; 0은 무료, 비우면 기본 요금 사용)", was,
                 InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, new Answer() { public void got(String v) {
                     v = v.trim();
                     if (v.isEmpty()) { e.rate = Float.NaN; return; }
@@ -2692,13 +2692,13 @@ final class DashView extends View {
             text("이 시간대 요금", 460, 558, 26, DIM, regular, Paint.Align.LEFT);
             chip("무료", 900, 520, 1020, 580, t.rate <= 0, new Runnable() { public void run() { t.rate = 0; } });
             button(t.rate <= 0 ? "다른 요금…" : rateText(t.rate), 1036, 520, 1300, 580, false, true, new Runnable() { public void run() {
-                ask("Rate in these hours, $ per kWh (0.14, or 14 for 14 cents; 0 = free)", t.rate <= 0 ? "0.00" : num(t.rate),
+                ask("이 시간대의 kWh당 요금(원, 0은 무료)", t.rate <= 0 ? "0" : num(t.rate),
                     InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, new Answer() { public void got(String v) {
                         float r2 = TimeOfUse.typedRate(v);
                         if (!Float.isNaN(r2)) t.rate = r2;
                     } });
             } });
-            if (n > 1) button("Remove", 1316, 520, 1460, 580, false, true, new Runnable() { public void run() { all.remove(touIdx); touIdx = Math.max(0, touIdx - 1); } });
+            if (n > 1) button("삭제", 1316, 520, 1460, 580, false, true, new Runnable() { public void run() { all.remove(touIdx); touIdx = Math.max(0, touIdx - 1); } });
             text("동일 시간 · 하루 종일", 1460, 416, 24, GREY, regular, Paint.Align.RIGHT);
         }
         boolean spot = com.nemesis.kilowatch.core.Geofence.hasSpot(e);
@@ -4130,14 +4130,14 @@ final class DashView extends View {
     }
 
     private void listRates(SharedPreferences sp, Snapshot s) {
-        opens("AC (home)", String.format(java.util.Locale.US, "$%.2f per kWh", sp.getFloat("homeRate", Float.NaN)), new Runnable() { public void run() { askRate(false); } });
-        opens("DC (public)", String.format(java.util.Locale.US, "$%.2f per kWh", sp.getFloat("publicRate", Float.NaN)), new Runnable() { public void run() { askRate(true); } });
-        heading("Battery size");
+        opens("완속 충전(집)", Float.isNaN(sp.getFloat("homeRate", Float.NaN)) ? "미설정" : Format.money(sp.getFloat("homeRate", Float.NaN)) + "/kWh", new Runnable() { public void run() { askRate(false); } });
+        opens("급속 충전(공용)", Float.isNaN(sp.getFloat("publicRate", Float.NaN)) ? "미설정" : Format.money(sp.getFloat("publicRate", Float.NaN)) + "/kWh", new Runnable() { public void run() { askRate(true); } });
+        heading("배터리 용량");
         final float own = sp.getFloat("packOwn", Float.NaN);
         final boolean mine = PackSize.valid(own);
         final float whenNew = s == null || Float.isNaN(s.capacityNewKwh) ? Decoder.DEFAULT_CAPACITY_KWH : s.capacityNewKwh, size = mine ? own : PackSize.usable(whenNew);
-        opens("Usable size", String.format(java.util.Locale.US, "%.1f kWh", size) + (mine ? ", 직접 설정" : ", 차량에서 가져옴"), new Runnable() { public void run() { askSize(size); } });
-        item("When new", String.format(java.util.Locale.US, "%.1f kWh", whenNew), DIM, false, true, null);
+        opens("사용 가능 용량", String.format(java.util.Locale.US, "%.1f kWh", size) + (mine ? ", 직접 설정" : ", 차량에서 가져옴"), new Runnable() { public void run() { askSize(size); } });
+        item("새 배터리 용량", String.format(java.util.Locale.US, "%.1f kWh", whenNew), DIM, false, true, null);
         item("Battery health", PackSize.health > 0 ? PackSize.health + "%" : "This car hasn't given it", DIM, false, true, null);
         endList();
         float y = guide("AC charges are priced on what came from the wall. A place can have its own rate, and free or cheap hours (Plan, Edit, then the place).", 108);
@@ -4667,8 +4667,12 @@ final class DashView extends View {
 
     private Answer rate(final SharedPreferences sp, final String key) {
         return new Answer() { public void got(String v) {
-            float f = TimeOfUse.typedRate(v);
-            if (!Float.isNaN(f)) { sp.edit().putFloat(key, f).apply(); Monitor.sessions(getContext()); }
+            if (v == null || v.trim().isEmpty()) sp.edit().remove(key).apply();
+            else {
+                float f = TimeOfUse.typedRate(v);
+                if (!Float.isNaN(f)) sp.edit().putFloat(key, f).apply(); else return;
+            }
+            Monitor.sessions(getContext());
         } };
     }
 
