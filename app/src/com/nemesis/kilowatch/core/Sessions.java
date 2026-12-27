@@ -43,7 +43,7 @@ public final class Sessions {
         boolean resumed;               // carried on after a restart: the range at plug-in isn't known any more
 
         public String csv() {
-            return String.format(Locale.US, "%d,%d,%s,%.1f,%.1f,%.2f,%.2f,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
+            return String.format(Locale.US, "%d,%d,%s,%.1f,%.1f,%.2f,%.2f,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
                 start, end, kind, soc0, soc1, kwh, cost, Float.isNaN(peakKw) ? "" : String.format(Locale.US, "%.1f", peakKw),
                 estimated ? 1 : 0, place.replace(',', ' '), where.replace(',', ' '),
                 Float.isNaN(rate) ? "" : String.format(Locale.US, "%.3f", rate),
