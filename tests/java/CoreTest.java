@@ -2044,6 +2044,10 @@ public class CoreTest {
         check(e != null && Float.isNaN(e.wallFull) && Math.abs(e.wallKwh / e.kwh - 1.15f) < 0.001, "wall: an impossible reading isn't used");
         Sessions.Session old = Sessions.Session.parse("1,2,ac,50.0,60.0,7.74,1.32,,0,Daily");
         check(old != null && Float.isNaN(old.wallKwh) && old.cost == 1.32f, "wall: sessions from before keep their cost");
+        check(old != null && "UNKNOWN".equals(old.currency), "currency: legacy session CSV remains unknown, not relabelled KRW");
+        Sessions.Session fresh = new Sessions.Session(); fresh.kind = "ac"; fresh.start = 10; fresh.end = 20;
+        Sessions.Session marked = Sessions.Session.parse(fresh.csv());
+        check(marked != null && "KRW".equals(marked.currency), "currency: new session CSV keeps its KRW marker on roundtrip");
         // DC: the cost stays energy x rate
         Mem d = new Mem();
         Sessions q = new Sessions(d);
