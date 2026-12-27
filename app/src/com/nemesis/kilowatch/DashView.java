@@ -4131,7 +4131,7 @@ final class DashView extends View {
 
     private void listRates(SharedPreferences sp, Snapshot s) {
         opens("AC (home)", String.format(java.util.Locale.US, "$%.2f per kWh", sp.getFloat("homeRate", Float.NaN)), new Runnable() { public void run() { askRate(false); } });
-        opens("DC (public)", String.format(java.util.Locale.US, "$%.2f per kWh", sp.getFloat("publicRate", 0.48f)), new Runnable() { public void run() { askRate(true); } });
+        opens("DC (public)", String.format(java.util.Locale.US, "$%.2f per kWh", sp.getFloat("publicRate", Float.NaN)), new Runnable() { public void run() { askRate(true); } });
         heading("Battery size");
         final float own = sp.getFloat("packOwn", Float.NaN);
         final boolean mine = PackSize.valid(own);
@@ -4433,7 +4433,7 @@ final class DashView extends View {
 
     private void askRate(boolean dc) {
         SharedPreferences sp = prefs();
-        if (dc) ask("급속 충전 요금(원/kWh)", num(sp.getFloat("publicRate", 0.48f)), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, rate(sp, "publicRate"));
+        if (dc) ask("급속 충전 요금(원/kWh)", num(sp.getFloat("publicRate", Float.NaN)), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, rate(sp, "publicRate"));
         else ask("완속 충전 요금(원/kWh)", num(sp.getFloat("homeRate", Float.NaN)), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, rate(sp, "homeRate"));
     }
 
