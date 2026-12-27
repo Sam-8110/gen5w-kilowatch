@@ -256,10 +256,20 @@ public final class Sessions {
             if (!live && ref != null) missed = a;
             a.kind = s.state == Snapshot.State.DC || s.fast ? "dc" : "ac";
             a.place = place;
-            if ("dc".equals(a.kind)) finish(a, a.kwh > 0 ? a.kwh / (a.soc1 - a.soc0) * 100 : capacity(s));   // at the DC rate, now that it's known
+            if ("dc".equals(a.kind)) {
+                finish(a, a.kwh > 0 ? a.kwh / (a.soc1 - a.soc0) * 100 : capacity(s));   // at the DC rate, now that it's known
+                a.lastSoc = s.soc;   // finish() has already priced the whole rise
+                a.lastAt = s.time;
+            } else {
+                // This rise began before the head unit woke. Leave it for price() below,
+                // which can split it across time-of-use rates just like a continuously watched charge.
+                a.lastSoc = a.soc0;
+                a.lastAt = a.start;
+                a.battCost = a.touKwh = a.touCost = a.freeKwh = 0;
+                a.touMixed = false;
+                a.touRate = Float.NaN;
+            }
             a.estimated = !live;
-            a.lastSoc = s.soc;
-            a.lastAt = s.time;
             open = a;
             blind = !live && !s.plugged;
             lastSample = Long.MIN_VALUE / 2;
