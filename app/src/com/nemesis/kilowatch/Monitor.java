@@ -74,7 +74,7 @@ public final class Monitor extends Service {
         com.nemesis.kilowatch.core.PackSize.own = p.getFloat("packOwn", Float.NaN);
         if (com.nemesis.kilowatch.core.PackSize.health == 0) com.nemesis.kilowatch.core.PackSize.health = savedHealth = p.getInt("packHealth", 0);
         sessions.homeRate = p.getFloat("homeRate", Float.NaN);
-        sessions.publicRate = p.getFloat("publicRate", 0.48f);
+        sessions.publicRate = p.getFloat("publicRate", Float.NaN);
         sessions.place = p.getString("lastPlan", "");
         return sessions;
     }
