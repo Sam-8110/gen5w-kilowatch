@@ -131,25 +131,23 @@ public final class TimeOfUse {
     }
 
     /**
-     * A price per kWh as typed, in dollars; NaN when it isn't one. The head unit's number keys can
-     * lack a decimal point, so 2 and up is cents: "14" is $0.14 (nobody pays $2 a kWh).
+     * A Korean won price per kWh as typed. Accepts whole won or decimals; zero means free.
      */
     public static float typedRate(String v) {
         try {
             float r = Float.parseFloat(v.trim().replace(',', '.'));
-            if (r >= 2) r = Math.round(r * 1000) / 100000f;
-            return r >= 0 && r < 2 ? r : Float.NaN;
+            return r >= 0 && r <= 10000 ? r : Float.NaN;
         } catch (NumberFormatException e) {
             return Float.NaN;
         }
     }
 
-    /** "$0.14/kWh"; a third decimal only when there is one */
+    /** Korean won per kWh */
     public static String rateText(float r) {
-        return r <= 0 ? "free" : String.format(Locale.US, Math.round(r * 1000) % 10 == 0 ? "$%.2f/kWh" : "$%.3f/kWh", r);
+        return r <= 0 ? "무료" : String.format(Locale.KOREA, "₩%,.0f/kWh", r);
     }
 
-    /** "free 9 AM–5 PM", "$0.08/kWh 11 PM–7 AM weekends" */
+    /** Time window and its Korean won rate */
     public String text() {
         return rateText(rate) + " " + clock(start) + "–" + clock(end) + days();
     }
