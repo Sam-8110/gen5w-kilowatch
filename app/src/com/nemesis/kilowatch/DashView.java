@@ -3168,7 +3168,7 @@ final class DashView extends View {
         if (h != null) for (Sessions.Session x : h) {
             cal.setTimeInMillis(x.end);
             if (cal.get(Calendar.MONTH) == month && cal.get(Calendar.YEAR) == year) {
-                kwh += x.kwh; cost += x.cost; if (!"dc".equals(x.kind)) home += x.kwh;
+                kwh += x.kwh; if ("KRW".equals(x.currency)) cost += x.cost; if (!"dc".equals(x.kind)) home += x.kwh;
                 free += x.freeKwh;
             }
         }
@@ -3273,7 +3273,7 @@ final class DashView extends View {
             String each = x.kwh > 0.05f ? perKwh(x) : "";
             float ew = text(each, 1730 + E * 3 / 4, y, 26, tone(pc), regular, Paint.Align.RIGHT);
             if (pc != UNKNOWN && Math.abs(pc) >= 8) mark(1730 + E * 3 / 4 - ew - 22, y - 9, pc);
-            text(Format.money(x.cost), 1856 + E, y, 26, TEXT, regular, Paint.Align.RIGHT);
+            text(sessionMoney(x), 1856 + E, y, 26, TEXT, regular, Paint.Align.RIGHT);
             p.setColor(0xFF1E2731); thin(700, y + 25, 1856 + E, y + 26);
             hit(700, y - 42, 1856 + E, y + 25, new Runnable() { public void run() { session = x; } });
         }
@@ -3706,7 +3706,7 @@ final class DashView extends View {
         String at = x.where.isEmpty() ? x.place : x.where;
         text(fitW(kind(x) + (at.isEmpty() ? "" : " \u00b7 " + at), 448, 30), 160, 104, 30, A, regular, Paint.Align.LEFT);
         hero((x.estimated ? "\u2248" : "") + Format.num(x.kwh, 1), "kWh", 160, 200);
-        text(Format.money(x.cost), 608, 200, 48, TEXT, light, Paint.Align.RIGHT);
+        text(sessionMoney(x), 608, 200, 48, TEXT, light, Paint.Align.RIGHT);
         int pc = priced(x);
         if (pc != UNKNOWN) badge(160, 222, pc, perKwh(x) + " / kWh" + (Math.abs(pc) < 8 ? ", 평소와 동일" : x.cost < 0.005f ? "" : ", " + Math.abs(pc) + "% " + (pc > 0 ? "more" : "less")));
         else if (x.kwh > 0.05f) text(perKwh(x) + " / kWh", 160, 252, 26, DIM, regular, Paint.Align.LEFT);
@@ -3805,20 +3805,22 @@ final class DashView extends View {
 
     private float price(List<Sessions.Session> h, boolean dc) {
         List<Sessions.Session> l = new ArrayList<Sessions.Session>();
-        for (Sessions.Session x : h) if ("dc".equals(x.kind) == dc) l.add(x);
+        for (Sessions.Session x : h) if ("KRW".equals(x.currency) && "dc".equals(x.kind) == dc) l.add(x);
         return l.size() < 3 ? Float.NaN : Drives.rate(l, 10 * capKwh());
     }
 
     /** a charge's price per kWh over (+) or under (-) what this kind of charging (fast, or not) lately costs, in % */
     private int priced(Sessions.Session x) {
         List<Sessions.Session> h = Monitor.sessions == null ? null : Monitor.sessions.history();
-        if (h == null || !(x.kwh > 0.05f)) return UNKNOWN;
+        if (h == null || !"KRW".equals(x.currency) || !(x.kwh > 0.05f)) return UNKNOWN;
         if (h.size() != pricedN) { pricedN = h.size(); priceAc = price(h, false); priceDc = price(h, true); }
         float priceIs = "dc".equals(x.kind) ? priceDc : priceAc;
         return priceIs > 0 ? Math.round((x.cost / x.kwh / priceIs - 1) * 100) : UNKNOWN;
     }
 
-    private static String perKwh(Sessions.Session x) { return x.cost < 0.005f ? "무료" : Format.money(x.cost / x.kwh); }
+    private static String perKwh(Sessions.Session x) { return !"KRW".equals(x.currency) ? "요금 미확인" : x.cost < 0.005f ? "무료" : Format.money(x.cost / x.kwh); }
+
+    private static String sessionMoney(Sessions.Session x) { return "KRW".equals(x.currency) ? Format.money(x.cost) : "통화 미확인"; }
 
     // ---------------------------------------------------------------- remote viewing, Home Assistant, settings
 
