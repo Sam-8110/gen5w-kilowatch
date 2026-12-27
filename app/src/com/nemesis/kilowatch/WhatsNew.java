@@ -17,7 +17,7 @@ final class WhatsNew {
         "전비 수치가 이전보다 약 10% 낮아지고, 주행 비용은 조금 높아질 수 있습니다.",
         "이전 주행 기록도 추정값으로 보정됩니다.",
         "공조 장치로 인한 주행 가능 거리 감소량이 비정상적으로 크게 표시되던 문제를 수정했습니다.",
-        "Fixed: cars without an outside temperature showed -40\u00b0.",
+        "외부 온도 정보가 없는 차량에서 -40°로 표시되던 문제를 수정했습니다.",
     };
 
     /** true once after an update that brought new LINES */
