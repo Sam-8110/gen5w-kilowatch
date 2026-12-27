@@ -2048,6 +2048,14 @@ public class CoreTest {
         Sessions.Session fresh = new Sessions.Session(); fresh.kind = "ac"; fresh.start = 10; fresh.end = 20;
         Sessions.Session marked = Sessions.Session.parse(fresh.csv());
         check(marked != null && "KRW".equals(marked.currency), "currency: new session CSV keeps its KRW marker on roundtrip");
+        Mem currencyLog = new Mem(); Sessions currencySessions = new Sessions(currencyLog);
+        currencyLog.append(Sessions.LOG, "1,2,ac,40.0,50.0,2.00,5.00,,0,,,,,,,,,,");
+        Sessions.Session krwSession = new Sessions.Session(); krwSession.start = System.currentTimeMillis();
+        krwSession.end = krwSession.start; krwSession.kind = "ac"; krwSession.kwh = 3; krwSession.cost = 600;
+        currencyLog.append(Sessions.LOG, krwSession.csv());
+        float[] month = currencySessions.month(System.currentTimeMillis());
+        check(Math.abs(month[0] - 5f) < 0.01f && Math.abs(month[1] - 600f) < 0.01f,
+            "currency: monthly energy keeps legacy sessions but KRW total excludes unknown currency");
         // DC: the cost stays energy x rate
         Mem d = new Mem();
         Sessions q = new Sessions(d);
