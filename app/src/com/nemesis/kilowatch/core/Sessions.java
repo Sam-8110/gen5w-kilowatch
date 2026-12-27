@@ -18,6 +18,8 @@ public final class Sessions {
     public static final class Session {
         public long start, end;
         public String kind;            // ac, dc, away
+        /** Currency of cost/rate fields. Missing marker in older CSV means legacy/unknown. */
+        public String currency = "KRW";
         public float soc0, soc1, kwh, cost, peakKw = Float.NaN;
         public float range0 = Float.NaN, range1 = Float.NaN;   // km, start and latest (while open; not logged)
         public boolean estimated;      // from the battery level change, not watched live
@@ -52,7 +54,7 @@ public final class Sessions {
                 Float.isNaN(wallKwh) ? "" : String.format(Locale.US, "%.2f", wallKwh),
                 Float.isNaN(wallFull) ? "" : String.format(Locale.US, "%.1f", wallFull),
                 freeKwh > 0 ? String.format(Locale.US, "%.2f", freeKwh) : "",
-                touMixed ? "1" : "");
+                touMixed ? "1" : "", currency);
         }
 
         /** the file with this session's samples (time, battery %, kW), one every 30 s */
@@ -82,6 +84,9 @@ public final class Sessions {
                     if (p.length > 17 && !p[17].isEmpty()) s.wallFull = Float.parseFloat(p[17]);
                     if (p.length > 18 && !p[18].isEmpty()) s.freeKwh = Float.parseFloat(p[18]);
                     s.touMixed = p.length > 19 && "1".equals(p[19]);
+                    // Old session files have no currency column: retain their numbers, but do not
+                    // silently relabel historical USD/unknown costs as KRW.
+                    s.currency = p.length > 20 && "KRW".equals(p[20]) ? "KRW" : "UNKNOWN";
                 } catch (NumberFormatException e) { s.wallKwh = s.wallFull = Float.NaN; }
                 return s;
             } catch (NumberFormatException e) {
