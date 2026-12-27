@@ -405,7 +405,7 @@ public class CoreTest {
 
         Mem m = new Mem();
         Sessions t = new Sessions(m);
-        t.homeRate = 0.17f;
+        t.homeRate = 170f;
         t.where = "Work"; t.whereRate = 0f;
         long sec = 1000;
         for (int i = 0; i <= 60; i++) t.update(Decoder.decode(realAc().set("DISPLAY_SOC", 100 + i), i * 60 * sec));
@@ -1444,7 +1444,7 @@ public class CoreTest {
         float[] w = r.tou.shares(at(0, 14, 0), at(0, 18, 0));
         check(Math.abs(w[0] - 0.75f) < 0.01 && Math.abs(w[1] - 0.3f) < 0.01 && Math.abs(w[2] - 0.25f) < 0.01, "more hours: the same split for a charge while off");
         check(TimeOfUse.typedRate("14") == 14f && TimeOfUse.typedRate("0,145") == 0.145f && TimeOfUse.typedRate("0.14") == 0.14f && TimeOfUse.typedRate("0") == 0
-            && TimeOfUse.typedRate("14.5") == 14.5f && Float.isNaN(TimeOfUse.typedRate("")) && Float.isNaN(TimeOfUse.typedRate("-1")) && Float.isNaN(TimeOfUse.typedRate("NaN")) && Float.isNaN(TimeOfUse.typedRate("900")),
+            && TimeOfUse.typedRate("14.5") == 14.5f && Float.isNaN(TimeOfUse.typedRate("")) && Float.isNaN(TimeOfUse.typedRate("-1")) && Float.isNaN(TimeOfUse.typedRate("NaN")) && TimeOfUse.typedRate("900") == 900f,
             "rates: typed as won per kWh");
     }
 
@@ -1491,7 +1491,7 @@ public class CoreTest {
 
         l = new Log();   // wakes while still charging: one session, from before the gap
         l.twice(t0, parked(100)); l.twice(t0 + 60 * min, charging(110)); l.twice(t0 + 65 * min, charging(112)); l.twice(t0 + 66 * min, parked(112));
-        check(l.is(1, 50f, 56f) && l.h().get(0).kind.equals("ac") && Math.abs(l.h().get(0).cost - l.h().get(0).wallKwh * 0.17f) < 0.05,
+        check(l.is(1, 50f, 56f) && l.h().get(0).kind.equals("ac") && Math.abs(l.h().get(0).cost - l.h().get(0).wallKwh * 170f) < 0.05,
             "gaps: waking mid-charge is one session, priced whole");
 
         l = new Log();   // seen starting, then asleep until it's over and unplugged
@@ -1936,7 +1936,7 @@ public class CoreTest {
         Sessions.Session e = t.update(Decoder.decode(unplugged(ac()).set("DISPLAY_SOC", 134), 31 * min));
         check(e != null && "ac".equals(e.kind), "a session ends when charging stops");
         check(e != null && Math.abs(e.kwh - 15 / 100f * Decoder.DEFAULT_CAPACITY_KWH) < 0.01, "energy from 52 -> 67 % of 77.4 kWh");
-        check(e != null && Math.abs(e.cost - e.wallKwh * 0.17f) < 0.001, "AC cost at the home rate");
+        check(e != null && Math.abs(e.cost - e.wallKwh * 170f) < 0.001, "AC cost at the home rate");
         check(t.history().size() == 1, "logged once");
         losses();
         Sessions t2 = new Sessions(m);
